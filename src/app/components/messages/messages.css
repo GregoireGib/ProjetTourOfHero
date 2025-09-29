@@ -1,0 +1,63 @@
+/* Conteneur flottant en haut à droite */
+.messages {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    width: 300px;
+    max-height: 80vh; /* limite la hauteur */
+    overflow-y: auto; /* scroll si beaucoup de messages */
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background-color: rgba(255, 255, 255, 0.95); /* semi-transparent */
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    font-family: Arial, sans-serif;
+    z-index: 1000; /* toujours au-dessus */
+}
+
+/* Titre et bouton Clear */
+.messages h2 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1rem;
+    color: #333;
+    display: inline-block;
+}
+
+.messages .clear {
+    float: right;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.8rem;
+    border: 1px solid #d33;
+    border-radius: 0.25rem;
+    background-color: #fdd;
+    color: #900;
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.messages .clear:hover {
+    background-color: #fbb;
+}
+
+/* Chaque message individuel */
+.messages div {
+    padding: 0.5rem 0.7rem;
+    margin: 0.3rem 0;
+    border-radius: 0.4rem;
+    background-color: #e0f7fa; /* bleu clair */
+    color: #006064;
+    font-size: 0.9rem;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+/* Animation au survol (effet "pop") */
+.messages div:hover {
+    transform: translateX(-5px);
+    background-color: #b2ebf2;
+}
+
+/* Message vide / no messages */
+.messages div.no-messages {
+    background-color: #f0f0f0;
+    color: #777;
+    font-style: italic;
+}

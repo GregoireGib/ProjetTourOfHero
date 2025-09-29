@@ -1,12 +1,15 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import {Heroes} from './components/heroes/heroes';
+import {Messages} from './components/messages/messages';
 
 @Component({
-  selector: 'app-root',
-  imports: [RouterOutlet],
-  templateUrl: './app.html',
-  styleUrl: './app.css'
+    standalone: true,
+    selector: 'app-root',
+    imports: [RouterOutlet, Heroes, Messages],
+    templateUrl: './app.html',
+    styleUrl: './app.css'
 })
 export class App {
-  protected readonly title = signal('gibellog-ToH2025');
+  protected readonly title = 'Grégoire';
 }

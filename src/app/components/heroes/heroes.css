@@ -1,0 +1,57 @@
+/* Liste des héros */
+.heroes {
+    margin: 0;
+    padding: 0;
+    list-style-type: none;
+    width: 15rem;
+}
+
+/* Chaque élément <li> */
+.heroes li {
+    margin: 0.5rem 0;
+}
+
+/* Les boutons qui contiennent les héros */
+.heroes button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    cursor: pointer;
+
+    background-color: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 0.5rem;
+
+    padding: 0.5rem;
+    font-size: 1rem;
+
+    transition: all 0.2s ease-in-out;
+}
+
+/* Survol */
+.heroes button:hover {
+    background-color: #e9ecef;
+    transform: translateX(4px);
+}
+
+/* Héros sélectionné */
+.heroes button.selected {
+    background-color: #61a7ef;
+    color: white;
+    border-color: #1565c0;
+}
+
+/* Petit badge avec l’ID */
+.heroes .badge {
+    background-color: #1976d2;
+    color: white;
+    padding: 0.4em 0.6em;
+    border-radius: 0.25rem;
+    margin-right: 0.5rem;
+    font-size: 0.85rem;
+}
+
+/* Nom du héros */
+.heroes .name {
+    font-weight: 500;
+}
