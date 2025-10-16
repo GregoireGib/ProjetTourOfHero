@@ -1,4 +1,8 @@
 export interface HeroInterface {
-    id: number;
+    id: string;
     name: string;
+    attaque: number;
+    esquive: number;
+    pv: number;
+    degats: number;
 }

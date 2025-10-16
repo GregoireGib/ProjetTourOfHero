@@ -1,10 +1,10 @@
 /* Conteneur flottant en haut à droite */
 .messages {
     position: fixed;
-    top: 1rem;
+    bottom: 1rem;
     right: 1rem;
     width: 300px;
-    max-height: 80vh; /* limite la hauteur */
+    max-height: 40vh; /* limite la hauteur */
     overflow-y: auto; /* scroll si beaucoup de messages */
     padding: 1rem;
     border-radius: 0.5rem;
