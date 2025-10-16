@@ -1,0 +1,66 @@
+<div class="hero-detail-container">
+    <h2>Détails de l'arme</h2>
+
+    @if (arme) {
+        <form [formGroup]="armeForm" (ngSubmit)="onSubmit()" class="hero-form">
+
+            <div class="form-group">
+                <label for="name">Nom</label>
+                <input id="name" type="text" formControlName="name" placeholder="Nom du héros" />
+                @if (name?.invalid && (name?.dirty || name?.touched)) {
+                    <div class="error">
+                        @if (name?.errors?.['required']) {
+                            <p>Le nom est obligatoire.</p>
+                        }
+                        @if (name?.errors?.['minlength']) {
+                            <p>Le nom doit contenir au moins 2 caractères.</p>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="stats-section">
+                <h3>Attributs</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <label for="attaque">Attaque</label>
+                        <input id="attaque" type="number" formControlName="attaque" />
+                    </div>
+
+                    <div class="stat-item">
+                        <label for="esquive">Esquive</label>
+                        <input id="esquive" type="number" formControlName="esquive" />
+                    </div>
+
+                    <div class="stat-item">
+                        <label for="pv">PV</label>
+                        <input id="pv" type="number" formControlName="pv" />
+                    </div>
+
+                    <div class="stat-item">
+                        <label for="degats">Dégâts</label>
+                        <input id="degats" type="number" formControlName="degats" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="total-points">
+                <p>Total des points : <strong>{{ totalPoints }}</strong> / 0</p>
+
+                @if (totalExceeded) {
+                    <div class="error total-error">
+                        La somme des points doit être égale à 0.
+                    </div>
+                }
+            </div>
+
+            <button type="submit" [disabled]="armeForm.invalid" class="save-btn">
+                Sauvegarder
+            </button>
+        </form>
+    }
+
+    @else {
+        <p class="loading">Héros introuvable</p>
+    }
+</div>

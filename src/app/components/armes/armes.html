@@ -1,0 +1,10 @@
+<h2>Les armes</h2>
+<ul class="">
+    @for (arme of armes; track arme.id) {
+        <li>
+            <a routerLink="/arme-detail/{{arme.id}}">
+                <span class="name">{{arme.name}}</span>
+            </a>
+        </li>
+    }
+</ul>
