@@ -53,6 +53,40 @@
                     </div>
                 }
             </div>
+            @if (heroForm.hasError('minCarac')) {
+                <div class="error total-error">
+                    L’équipement de cette arme rendrait une caractéristique inférieure à 1.
+                </div>
+            }
+
+            <div class="arme-section">
+                <h3>Arme équipée</h3>
+
+                @if (armeData) {
+                    <div class="arme-info">
+                        <p><strong>{{ armeData.name }}</strong></p>
+                        <p>Attaque : {{ armeData.attaque }}</p>
+                        <p>Esquive : {{ armeData.esquive }}</p>
+                        <p>PV : {{ armeData.pv }}</p>
+                        <p>Dégâts : {{ armeData.degats }}</p>
+                    </div>
+                } @else {
+                    <p>Aucune arme équipée.</p>
+                }
+
+                <button type="button" (click)="openArmeModal()" class="choose-btn">
+                    @if (armeData) {
+                        Choisir une autre arme
+                    } @else {
+                        Choisir une arme
+                    }
+                </button>
+                @if (armeData) {
+                    <button type="button" (click)="retirerArme()" class="choose-btn">
+                        Déséquiper l'arme
+                    </button>
+                }
+            </div>
 
             <button type="submit" [disabled]="heroForm.invalid" class="save-btn">
                 Sauvegarder
@@ -62,5 +96,27 @@
 
     @else {
         <p class="loading">Héros introuvable</p>
+    }
+
+    @if (showArmeModal) {
+        <div class="modal-overlay" (click)="closeArmeModal()"></div>
+        <div class="modal">
+            <h3>Choisir une arme</h3>
+
+            @if (armes.length > 0) {
+                <div class="armes-list">
+                    @for (arme of armes; track arme.id) {
+                        <div class="arme-card" (click)="selectArme(arme)">
+                            <h4>{{ arme.name }}</h4>
+                            <p>Att : {{ arme.attaque }} | Esq : {{ arme.esquive }} | PV : {{ arme.pv }} | Dég : {{ arme.degats }}</p>
+                        </div>
+                    }
+                </div>
+            } @else {
+                <p>Aucune arme disponible.</p>
+            }
+
+            <button type="button" class="close-btn" (click)="closeArmeModal()">Fermer</button>
+        </div>
     }
 </div>

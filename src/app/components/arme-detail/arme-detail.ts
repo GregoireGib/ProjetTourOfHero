@@ -52,7 +52,7 @@ export class ArmeDetail implements OnInit, OnDestroy {
                 pv: [0, [Validators.required]],
                 degats: [0, [Validators.required]],
             },
-            { validators: [this.totalPointsValidator()] }
+            { validators: [this.totalPointsValidator(), this.zeroPointsValidator()] }
         );
 
         const id = this.route.snapshot.paramMap.get('id');
@@ -85,6 +85,19 @@ export class ArmeDetail implements OnInit, OnDestroy {
         };
     }
 
+    private zeroPointsValidator(): ValidatorFn{
+        return (control: AbstractControl): ValidationErrors | null => {
+            const group = control as FormGroup;
+            const attaque = Number(group.get('attaque')?.value ?? 0);
+            const esquive = Number(group.get('esquive')?.value ?? 0);
+            const pv = Number(group.get('pv')?.value ?? 0);
+            const degats = Number(group.get('degats')?.value ?? 0);
+
+            const total = attaque == 0 && esquive == 0 && pv == 0 && degats == 0;
+            return total ? { zeroPoints: { total } } : null;
+        }
+    }
+
     async onSubmit(): Promise<void> {
         if (!this.arme || this.armeForm.invalid) {
             this.armeForm.markAllAsTouched();
@@ -110,6 +123,7 @@ export class ArmeDetail implements OnInit, OnDestroy {
 
     get name() { return this.armeForm.get('name'); }
     get totalExceeded() { return this.armeForm.hasError('totalPoints'); }
+    get zeroPoints() { return this.armeForm.hasError('zeroPoints'); }
 
     get totalPoints() {
         const group = this.armeForm as FormGroup;

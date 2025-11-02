@@ -5,4 +5,5 @@ export interface HeroInterface {
     esquive: number;
     pv: number;
     degats: number;
+    arme: string | null;
 }

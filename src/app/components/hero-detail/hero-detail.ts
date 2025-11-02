@@ -14,6 +14,8 @@ import { HerointerfaceService } from '../../services/herointerface-service';
 import { HeroInterface } from '../../data/heroInterface';
 import { Subject, takeUntil } from 'rxjs';
 import { MessageService } from '../../services/messageService';
+import { ArmeService } from '../../services/arme-service';
+import { ArmeInterface } from '../../data/armeInterface';
 
 
 @Component({
@@ -35,7 +37,11 @@ export class HeroDetail implements OnInit, OnDestroy {
     private fb = inject(FormBuilder);
     private messageService = inject(MessageService);
     private router = inject(Router);
+    private armeService = inject(ArmeService);
 
+    showArmeModal = false;
+    armes: ArmeInterface[] = [];
+    armeData?: ArmeInterface;
 
 
     heroForm!: FormGroup;
@@ -51,8 +57,9 @@ export class HeroDetail implements OnInit, OnDestroy {
                 esquive: [0, [Validators.required, Validators.min(1)]],
                 pv: [0, [Validators.required, Validators.min(1)]],
                 degats: [0, [Validators.required, Validators.min(1)]],
+                arme: ['']
             },
-            { validators: [this.totalPointsValidator()] }
+            { validators: [this.totalPointsValidator(), this.minCaracValidator()] }
         );
 
         const id = this.route.snapshot.paramMap.get('id');
@@ -67,9 +74,20 @@ export class HeroDetail implements OnInit, OnDestroy {
                 next: (h) => {
                     this.hero = h;
                     this.heroForm.patchValue(h);
+
+                    if (h.arme) {
+                        this.armeService.getArme(h.arme)
+                            .pipe(takeUntil(this.destroy$))
+                            .subscribe({
+                                next: (arme) => this.armeData = arme,
+                                error: (err) => console.error('Erreur récupération arme :', err)
+                            });
+                    }
                 },
                 error: (err) => console.error('Erreur récupération héros :', err)
             });
+
+
     }
 
     private totalPointsValidator(): ValidatorFn {
@@ -84,6 +102,32 @@ export class HeroDetail implements OnInit, OnDestroy {
             return total > 40 ? { totalPointsExceeded: { total, limit: 40 } } : null;
         };
     }
+
+    private minCaracValidator(): ValidatorFn {
+        return (control: AbstractControl): ValidationErrors | null => {
+            const group = control as FormGroup;
+            const attaque = Number(group.get('attaque')?.value ?? 0);
+            const esquive = Number(group.get('esquive')?.value ?? 0);
+            const pv = Number(group.get('pv')?.value ?? 0);
+            const degats = Number(group.get('degats')?.value ?? 0);
+
+            // Si pas d’arme équipée
+            if (!this.armeData) return null;
+
+            const arme = this.armeData;
+            const newAttaque = attaque + (arme.attaque ?? 0);
+            const newEsquive = esquive + (arme.esquive ?? 0);
+            const newPv = pv + (arme.pv ?? 0);
+            const newDegats = degats + (arme.degats ?? 0);
+
+            if (newAttaque < 1 || newEsquive < 1 || newPv < 1 || newDegats < 1) {
+                return { minCarac: true };
+            }
+
+            return null;
+        };
+    }
+
 
     async onSubmit(): Promise<void> {
         if (!this.hero || this.heroForm.invalid) {
@@ -119,6 +163,38 @@ export class HeroDetail implements OnInit, OnDestroy {
         const degats = Number(group.get('degats')?.value ?? 0);
         return attaque + esquive + pv + degats;
     }
+
+    openArmeModal(): void {
+        this.showArmeModal = true;
+        // Charger la liste des armes
+        this.armeService.getArmes().subscribe({
+            next: (armes) => (this.armes = armes),
+            error: (err) => console.error('Erreur chargement armes:', err)
+        });
+    }
+
+    closeArmeModal(): void {
+        this.showArmeModal = false;
+    }
+
+    selectArme(arme: ArmeInterface): void {
+        this.armeData = arme;
+        this.heroForm.patchValue({ arme: arme.id });
+        this.messageService.add(` ${arme.name} a été sélectionnée !`);
+        this.heroForm.updateValueAndValidity();
+
+
+        this.showArmeModal = false;
+    }
+
+    retirerArme(): void {
+        this.heroForm.patchValue({ arme: '' });
+        this.armeData = undefined;
+        this.messageService.add(`Arme retirée !`);
+        this.heroForm.updateValueAndValidity();
+
+    }
+
 
     ngOnDestroy(): void {
         this.destroy$.next();
