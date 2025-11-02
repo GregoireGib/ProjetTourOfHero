@@ -35,7 +35,15 @@ export class ArmeDetail implements OnInit, OnDestroy {
     private fb = inject(FormBuilder);
     private messageService = inject(MessageService);
     private router = inject(Router);
+    armeImages = [
+        { url: '/armes/epee.jpeg', name: 'Épée' },
+        { url: '/armes/arc.jpg', name: 'Arc' },
+        { url: '/armes/baton.jpg', name: 'Bâton' },
+        { url: '/armes/hache.jpg', name: 'Hache' },
+    ];
 
+    // Image sélectionnée (par défaut la première)
+    selectedImage = this.armeImages[0].url;
 
 
     armeForm!: FormGroup;
@@ -51,22 +59,27 @@ export class ArmeDetail implements OnInit, OnDestroy {
                 esquive: [0, [Validators.required]],
                 pv: [0, [Validators.required]],
                 degats: [0, [Validators.required]],
+                imageUrl: [''],
             },
             { validators: [this.totalPointsValidator(), this.zeroPointsValidator()] }
         );
 
         const id = this.route.snapshot.paramMap.get('id');
-        if (!id) {
-            console.error('Aucun id en paramètre');
+        if (id === 'new' || !id) {
+            // Mode création
+            this.arme = undefined;
+            this.selectedImage = this.armeImages[0].url;
+            this.armeForm.patchValue({ imageUrl: this.selectedImage });
             return;
         }
 
         this.armeDetail.getArme(id)
             .pipe(takeUntil(this.destroy$))
             .subscribe({
-                next: (h) => {
-                    this.arme = h;
-                    this.armeForm.patchValue(h);
+                next: (a) => {
+                    this.arme = a;
+                    this.armeForm.patchValue(a);
+                    this.selectedImage = a.imageUrl ?? this.armeImages[0].url;
                 },
                 error: (err) => console.error('Erreur récupération de l\'arme :', err)
             });
@@ -99,26 +112,38 @@ export class ArmeDetail implements OnInit, OnDestroy {
     }
 
     async onSubmit(): Promise<void> {
-        if (!this.arme || this.armeForm.invalid) {
+        if (this.armeForm.invalid) {
             this.armeForm.markAllAsTouched();
             return;
         }
 
-        const updateArme = { ...this.arme, ...this.armeForm.value };
+        const armeData = this.armeForm.value;
 
         try {
-            await this.armeDetail.updateArme(updateArme);
-            this.arme = updateArme;
-            if(this.arme) {
-                this.messageService.add(`✅ ${this.arme.name} a été mis à jour avec succès !`);
+            if (!this.arme) {
+                // Mode création
+                await this.armeDetail.addArme(armeData);
+                this.messageService.add(`✅ Arme ${armeData.name} créée avec succès !`);
+            } else {
+                // Mode mise à jour
+                const updateArme = { ...this.arme, ...armeData };
+                await this.armeDetail.updateArme(updateArme);
+                this.messageService.add(`✅ ${updateArme.name} mise à jour avec succès !`);
             }
+
             setTimeout(() => {
                 this.router.navigate(['/dashboard']);
-            }, 200);
+            }, 300);
+
         } catch (err) {
-            console.error('Erreur updateDoc:', err);
-            this.messageService.add(` Erreur lors de la mise à jour de l'arme : ${err}`);
+            console.error('Erreur sauvegarde arme:', err);
+            this.messageService.add(`❌ Erreur lors de la sauvegarde : ${err}`);
         }
+    }
+
+    selectImage(url: string): void {
+        this.selectedImage = url;
+        this.armeForm.patchValue({ imageUrl: url });
     }
 
     get name() { return this.armeForm.get('name'); }

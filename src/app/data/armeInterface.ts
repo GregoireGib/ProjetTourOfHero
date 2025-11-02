@@ -5,4 +5,5 @@ export interface ArmeInterface {
     esquive: number;
     pv: number;
     degats: number;
+    imageUrl?: string;
 }

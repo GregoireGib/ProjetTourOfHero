@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import {ArmeInterface} from '../data/armeInterface';
-import {docData, Firestore, updateDoc} from '@angular/fire/firestore';
+import {addDoc, docData, Firestore, updateDoc} from '@angular/fire/firestore';
 import { collection, collectionData, doc } from '@angular/fire/firestore';
 import { Observable } from 'rxjs';
+import {HeroInterface} from '../data/heroInterface';
 
 @Injectable({
   providedIn: 'root'
@@ -29,5 +30,10 @@ export class ArmeService {
 
         const docRef = doc(this.firestore, `${ArmeService.url}/${arme.id}`);
         await updateDoc(docRef, data);
+    }
+
+    addArme(arme: ArmeInterface): Promise<void> {
+        const armeCollection = collection(this.firestore, 'armes');
+        return addDoc(armeCollection, arme).then(() => {});
     }
 }

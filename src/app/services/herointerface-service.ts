@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import {HeroInterface} from '../data/heroInterface';
-import {docData, Firestore, updateDoc} from '@angular/fire/firestore';
+import {addDoc, docData, Firestore, updateDoc} from '@angular/fire/firestore';
 import { collection, collectionData, doc } from '@angular/fire/firestore';
 import { Observable } from 'rxjs';
 
@@ -23,7 +23,7 @@ export class HerointerfaceService {
 
     getHero(id: string): Observable<HeroInterface> {
         const heroDocRef = doc(this.firestore, HerointerfaceService.url + "/" + id);
-        return docData(heroDocRef, { idField: 'id' }) as Observable<HeroInterface>; 
+        return docData(heroDocRef, { idField: 'id' }) as Observable<HeroInterface>;
     }
 
     async updateHero(hero: HeroInterface): Promise<void> {
@@ -32,5 +32,10 @@ export class HerointerfaceService {
 
         const docRef = doc(this.firestore, `${HerointerfaceService.url}/${hero.id}`);
         await updateDoc(docRef, data);
+    }
+
+    addHero(hero: HeroInterface): Promise<void> {
+        const heroCollection = collection(this.firestore, 'heroes');
+        return addDoc(heroCollection, hero).then(() => {});
     }
 }

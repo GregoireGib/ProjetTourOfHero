@@ -1,102 +1,100 @@
 <div class="hero-detail-container">
-    <h2>Détails du héros</h2>
+    <h2>
+        {{ hero ? 'Modifier le héros' : 'Créer un nouveau héros' }}
+    </h2>
 
-    @if (hero) {
-        <form [formGroup]="heroForm" (ngSubmit)="onSubmit()" class="hero-form">
+    <form [formGroup]="heroForm" (ngSubmit)="onSubmit()" class="hero-form">
 
-            <div class="form-group">
-                <label for="name">Nom</label>
-                <input id="name" type="text" formControlName="name" placeholder="Nom du héros" />
-                @if (name?.invalid && (name?.dirty || name?.touched)) {
-                    <div class="error">
-                        @if (name?.errors?.['required']) {
-                            <p>Le nom est obligatoire.</p>
-                        }
-                        @if (name?.errors?.['minlength']) {
-                            <p>Le nom doit contenir au moins 2 caractères.</p>
-                        }
-                    </div>
-                }
-            </div>
-
-            <div class="stats-section">
-                <h3>Attributs</h3>
-                <div class="stats-grid">
-                    <div class="stat-item">
-                        <label for="attaque">Attaque</label>
-                        <input id="attaque" type="number" formControlName="attaque" />
-                    </div>
-
-                    <div class="stat-item">
-                        <label for="esquive">Esquive</label>
-                        <input id="esquive" type="number" formControlName="esquive" />
-                    </div>
-
-                    <div class="stat-item">
-                        <label for="pv">PV</label>
-                        <input id="pv" type="number" formControlName="pv" />
-                    </div>
-
-                    <div class="stat-item">
-                        <label for="degats">Dégâts</label>
-                        <input id="degats" type="number" formControlName="degats" />
-                    </div>
-                </div>
-            </div>
-
-            <div class="total-points">
-                <p>Total des points : <strong>{{ totalPoints }}</strong> / 40</p>
-
-                @if (totalExceeded) {
-                    <div class="error total-error">
-                         La somme des points ne doit pas dépasser 40.
-                    </div>
-                }
-            </div>
-            @if (heroForm.hasError('minCarac')) {
-                <div class="error total-error">
-                    L’équipement de cette arme rendrait une caractéristique inférieure à 1.
+        <div class="form-group">
+            <label for="name">Nom</label>
+            <input id="name" type="text" formControlName="name" placeholder="Nom du héros" />
+            @if (name?.invalid && (name?.dirty || name?.touched)) {
+                <div class="error">
+                    @if (name?.errors?.['required']) {
+                        <p>Le nom est obligatoire.</p>
+                    }
+                    @if (name?.errors?.['minlength']) {
+                        <p>Le nom doit contenir au moins 2 caractères.</p>
+                    }
                 </div>
             }
+        </div>
 
-            <div class="arme-section">
-                <h3>Arme équipée</h3>
+        <div class="stats-section">
+            <h3>Attributs</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <label for="attaque">Attaque</label>
+                    <input id="attaque" type="number" formControlName="attaque" />
+                </div>
 
-                @if (armeData) {
-                    <div class="arme-info">
-                        <p><strong>{{ armeData.name }}</strong></p>
-                        <p>Attaque : {{ armeData.attaque }}</p>
-                        <p>Esquive : {{ armeData.esquive }}</p>
-                        <p>PV : {{ armeData.pv }}</p>
-                        <p>Dégâts : {{ armeData.degats }}</p>
-                    </div>
-                } @else {
-                    <p>Aucune arme équipée.</p>
-                }
+                <div class="stat-item">
+                    <label for="esquive">Esquive</label>
+                    <input id="esquive" type="number" formControlName="esquive" />
+                </div>
 
-                <button type="button" (click)="openArmeModal()" class="choose-btn">
-                    @if (armeData) {
-                        Choisir une autre arme
-                    } @else {
-                        Choisir une arme
-                    }
-                </button>
-                @if (armeData) {
-                    <button type="button" (click)="retirerArme()" class="choose-btn">
-                        Déséquiper l'arme
-                    </button>
-                }
+                <div class="stat-item">
+                    <label for="pv">PV</label>
+                    <input id="pv" type="number" formControlName="pv" />
+                </div>
+
+                <div class="stat-item">
+                    <label for="degats">Dégâts</label>
+                    <input id="degats" type="number" formControlName="degats" />
+                </div>
             </div>
+        </div>
 
-            <button type="submit" [disabled]="heroForm.invalid" class="save-btn">
-                Sauvegarder
+        <div class="total-points">
+            <p>Total des points : <strong>{{ totalPoints }}</strong> / 40</p>
+
+            @if (totalExceeded) {
+                <div class="error total-error">
+                    La somme des points ne doit pas dépasser 40.
+                </div>
+            }
+        </div>
+
+        @if (heroForm.hasError('minCarac')) {
+            <div class="error total-error">
+                L’équipement de cette arme rendrait une caractéristique inférieure à 1.
+            </div>
+        }
+
+        <div class="arme-section">
+            <h3>Arme équipée</h3>
+
+            @if (armeData) {
+                <div class="arme-info">
+                    <p><strong>{{ armeData.name }}</strong></p>
+                    <p>Attaque : {{ armeData.attaque }}</p>
+                    <p>Esquive : {{ armeData.esquive }}</p>
+                    <p>PV : {{ armeData.pv }}</p>
+                    <p>Dégâts : {{ armeData.degats }}</p>
+                </div>
+            } @else {
+                <p>Aucune arme équipée.</p>
+            }
+
+            <button type="button" (click)="openArmeModal()" class="choose-btn">
+                @if (armeData) {
+                    Choisir une autre arme
+                } @else {
+                    Choisir une arme
+                }
             </button>
-        </form>
-    }
 
-    @else {
-        <p class="loading">Héros introuvable</p>
-    }
+            @if (armeData) {
+                <button type="button" (click)="retirerArme()" class="choose-btn">
+                    Déséquiper l'arme
+                </button>
+            }
+        </div>
+
+        <button type="submit" [disabled]="heroForm.invalid" class="save-btn">
+            {{ hero ? 'Sauvegarder' : 'Créer le héros' }}
+        </button>
+    </form>
 
     @if (showArmeModal) {
         <div class="modal-overlay" (click)="closeArmeModal()"></div>

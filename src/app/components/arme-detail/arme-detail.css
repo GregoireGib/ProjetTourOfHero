@@ -128,3 +128,33 @@ input:focus {
     color: #6b7280;
     font-style: italic;
 }
+
+.image-selector {
+  margin-top: 1rem;
+}
+
+.images-row {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-around;
+  flex-wrap: wrap;
+}
+
+.images-row img {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 3px solid transparent;
+  transition: all 0.2s ease-in-out;
+}
+
+.images-row img:hover {
+    border: 3px solid #4CAF50;
+}
+
+.images-row img.selected {
+  border: 3px solid #4CAF50;
+  box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+}

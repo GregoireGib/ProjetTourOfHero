@@ -10,7 +10,9 @@ export const routes: Routes = [
     { path: 'dashboard', component: Dashboard },
     { path: 'heroes', component: Heroes },
     { path: 'detail/:id', component: HeroDetail },
+    { path: 'hero/new', component: HeroDetail },
     { path: 'armes', component: Armes },
     { path: 'arme-detail/:id', component: ArmeDetail },
+    { path: 'arme/new', component: ArmeDetail },
 
 ];

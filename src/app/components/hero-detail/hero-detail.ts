@@ -53,18 +53,20 @@ export class HeroDetail implements OnInit, OnDestroy {
         this.heroForm = this.fb.group(
             {
                 name: ['', [Validators.required, Validators.minLength(2)]],
-                attaque: [0, [Validators.required, Validators.min(1)]],
-                esquive: [0, [Validators.required, Validators.min(1)]],
-                pv: [0, [Validators.required, Validators.min(1)]],
-                degats: [0, [Validators.required, Validators.min(1)]],
+                attaque: [1, [Validators.required, Validators.min(1)]],
+                esquive: [1, [Validators.required, Validators.min(1)]],
+                pv: [1, [Validators.required, Validators.min(1)]],
+                degats: [1, [Validators.required, Validators.min(1)]],
                 arme: ['']
             },
             { validators: [this.totalPointsValidator(), this.minCaracValidator()] }
         );
 
         const id = this.route.snapshot.paramMap.get('id');
-        if (!id) {
-            console.error('Aucun id en paramètre');
+
+        if (id === 'new' || !id) {
+            // Mode création
+            this.hero = undefined;
             return;
         }
 
@@ -130,27 +132,35 @@ export class HeroDetail implements OnInit, OnDestroy {
 
 
     async onSubmit(): Promise<void> {
-        if (!this.hero || this.heroForm.invalid) {
+        if (this.heroForm.invalid) {
             this.heroForm.markAllAsTouched();
             return;
         }
 
-        const updatedHero = { ...this.hero, ...this.heroForm.value };
+        const heroData = this.heroForm.value;
 
         try {
-            await this.heroService.updateHero(updatedHero);
-            this.hero = updatedHero;
-            if(this.hero) {
-                this.messageService.add(`✅ ${this.hero.name} a été mis à jour avec succès !`);
+            if (!this.hero) {
+                // Création d'un nouveau héros
+                await this.heroService.addHero(heroData);
+                this.messageService.add(`✅ Héros ${heroData.name} créé avec succès !`);
+            } else {
+                // Mise à jour
+                const updatedHero = { ...this.hero, ...heroData };
+                await this.heroService.updateHero(updatedHero);
+                this.messageService.add(`✅ ${updatedHero.name} a été mis à jour avec succès !`);
             }
+
             setTimeout(() => {
                 this.router.navigate(['/dashboard']);
             }, 200);
+
         } catch (err) {
-            console.error('Erreur updateDoc:', err);
-            this.messageService.add(` Erreur lors de la mise à jour du héros : ${err}`);
+            console.error('Erreur sauvegarde héros:', err);
+            this.messageService.add(`❌ Erreur lors de la sauvegarde : ${err}`);
         }
     }
+
 
     get name() { return this.heroForm.get('name'); }
     get totalExceeded() { return this.heroForm.hasError('totalPointsExceeded'); }
