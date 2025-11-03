@@ -1,8 +1,115 @@
+<div class="heroes-container">
 <h2>Top Heroes</h2>
-<div class="heroes-menu">
-    @for (hero of heroes; track hero.id){
-        <a  routerLink="/detail/{{hero.id}}" >
-            {{hero.name}}
-        </a>
+<div class="heroes-grid">
+    @for (hero of heroes; track hero.id) {
+        <div class="hero-card" routerLink="/detail/{{ hero.id }}">
+            <div class="hero-image">
+                <img [src]="hero.imageUrl || '/heros/1.jpg'" [alt]="hero.name" />
+            </div>
+
+            <div class="hero-info">
+                <h3>{{ hero.name }}</h3>
+                <p class="score">🏆 {{ hero.score ?? 0 }}</p>
+
+                <!-- Section compétences -->
+                <div class="stats-section">
+                    <h4>Compétences</h4>
+                    <div class="stats-grid">
+                        <!-- Attaque -->
+                        <div class="stat-block">
+                            <div class="stat-name">Attaque</div>
+                            <div class="stat-values">
+                                <span class="emoji">⚔️</span>
+                                <span class="hero-value">{{ hero.attaque }}</span>
+
+                                @if (hero.armeData) {
+                                    <span class="weapon-mod"
+                                          [ngClass]="{
+                                           'positive': hero.armeData.attaque > 0,
+                                           'negative': hero.armeData.attaque < 0,
+                                            'zero': hero.armeData.attaque === 0
+                                            }">
+                                            ({{ hero.armeData.attaque > 0 ? '+' + hero.armeData.attaque : hero.armeData.attaque }})
+                                        </span>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Esquive -->
+                        <div class="stat-block">
+                            <div class="stat-name">Esquive</div>
+                            <div class="stat-values">
+                                <span class="emoji">🛡️</span>
+                                <span class="hero-value">{{ hero.esquive }}</span>
+
+                                @if (hero.armeData) {
+                                    <span class="weapon-mod"
+                                          [ngClass]="{
+                                            'positive': hero.armeData.esquive > 0,
+                                            'negative': hero.armeData.esquive < 0,
+                                            'zero': hero.armeData.esquive === 0
+                                            }">
+                                            ({{ hero.armeData.esquive > 0 ? '+' + hero.armeData.esquive : hero.armeData.esquive }})
+                                        </span>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- PV -->
+                        <div class="stat-block">
+                            <div class="stat-name">PV</div>
+                            <div class="stat-values">
+                                <span class="emoji">❤️</span>
+                                <span class="hero-value">{{ hero.pv }}</span>
+
+                                @if (hero.armeData) {
+                                    <span class="weapon-mod"
+                                          [ngClass]="{
+                                            'positive': hero.armeData.pv > 0,
+                                            'negative': hero.armeData.pv < 0,
+                                            'zero': hero.armeData.pv === 0
+                                            }">
+                                            ({{ hero.armeData.pv > 0 ? '+' + hero.armeData.pv : hero.armeData.pv }})
+                                        </span>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Dégâts -->
+                        <div class="stat-block">
+                            <div class="stat-name">Dégâts</div>
+                            <div class="stat-values">
+                                <span class="emoji">💥</span>
+                                <span class="hero-value">{{ hero.degats }}</span>
+
+                                @if (hero.armeData) {
+                                    <span class="weapon-mod"
+                                          [ngClass]="{
+                                            'positive': hero.armeData.degats > 0,
+                                            'negative': hero.armeData.degats < 0,
+                                            'zero': hero.armeData.degats === 0
+                                            }">
+                                            ({{ hero.armeData.degats > 0 ? '+' + hero.armeData.degats : hero.armeData.degats }})
+                                        </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Arme -->
+                @if (hero.armeData) {
+                    <div class="hero-weapon">
+                        <img
+                            [src]="hero.armeData.imageUrl || '/armes/epee.jpeg'"
+                            [alt]="hero.armeData.name"
+                        />
+                        <span>{{ hero.armeData.name }}</span>
+                    </div>
+                } @else {
+                    <p class="no-weapon">Aucune arme</p>
+                }
+            </div>
+        </div>
     }
+</div>
 </div>

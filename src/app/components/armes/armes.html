@@ -1,13 +1,89 @@
-<button routerLink="/arme/new" class="btn-create">
-    Nouvelle arme
-</button>
-<h2>Les armes</h2>
-<ul class="">
-    @for (arme of armes; track arme.id) {
-        <li>
-            <a routerLink="/arme-detail/{{arme.id}}">
-                <span class="name">{{arme.name}}</span>
-            </a>
-        </li>
-    }
-</ul>
+<div class="armes-container">
+    <div class="header">
+        <h2>Les Armes</h2>
+        <button routerLink="/arme/new" class="btn-create">+ Nouvelle arme</button>
+    </div>
+
+    <!-- 🔍 Filtre -->
+    <div class="filters">
+        <input
+            type="text"
+            placeholder="Rechercher une arme..."
+            (input)="onSearchName($event)"
+        />
+    </div>
+
+    <!-- 🧮 Tableau -->
+    <div class="table-wrapper">
+        <table class="armes-table">
+            <thead>
+            <tr>
+                <th>Image</th>
+
+                <th (click)="onSort('name')" class="sortable">
+                    Nom
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('name') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('name') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('attaque')" class="sortable">
+                    ⚔️ Attaque
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('attaque') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('attaque') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('esquive')" class="sortable">
+                    🛡️ Esquive
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('esquive') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('esquive') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('pv')" class="sortable">
+                    ❤️ PV
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('pv') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('pv') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('degats')" class="sortable">
+                    💥 Dégâts
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('degats') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('degats') === 'desc'">▼</span>
+                    </div>
+                </th>
+            </tr>
+            </thead>
+
+            <tbody>
+                @for (arme of sortedArmes; track arme.id) {
+                    <tr>
+                        <td>
+                            <img
+                                [src]="arme.imageUrl || '/armes/epee.jpeg'"
+                                alt="{{ arme.name }}"
+                                class="arme-img"
+                            />
+                        </td>
+                        <td>
+                            <a routerLink="/arme-detail/{{ arme.id }}" class="arme-link">
+                                {{ arme.name }}
+                            </a>
+                        </td>
+                        <td>{{ arme.attaque }}</td>
+                        <td>{{ arme.esquive }}</td>
+                        <td>{{ arme.pv }}</td>
+                        <td>{{ arme.degats }}</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

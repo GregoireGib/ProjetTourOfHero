@@ -44,6 +44,17 @@ export class HeroDetail implements OnInit, OnDestroy {
     armeData?: ArmeInterface;
 
 
+    heroImages = [
+        { url: '/heros/1.jpg', name: 'Héros 1' },
+        { url: '/heros/2.jpg', name: 'Héros 2' },
+        { url: '/heros/3.jpg', name: 'Héros 3' },
+        { url: '/heros/4.jpg', name: 'Héros 4' },
+        { url: '/heros/5.jpg', name: 'Héros 5' },
+        { url: '/heros/6.jpg', name: 'Héros 6' },
+    ];
+
+    selectedImage = this.heroImages[0].url; // image par défaut
+
     heroForm!: FormGroup;
     private destroy$ = new Subject<void>();
 
@@ -57,7 +68,8 @@ export class HeroDetail implements OnInit, OnDestroy {
                 esquive: [1, [Validators.required, Validators.min(1)]],
                 pv: [1, [Validators.required, Validators.min(1)]],
                 degats: [1, [Validators.required, Validators.min(1)]],
-                arme: ['']
+                arme: [''],
+                imageUrl: [''],
             },
             { validators: [this.totalPointsValidator(), this.minCaracValidator()] }
         );
@@ -67,6 +79,7 @@ export class HeroDetail implements OnInit, OnDestroy {
         if (id === 'new' || !id) {
             // Mode création
             this.hero = undefined;
+            this.heroForm.patchValue({ imageUrl: this.selectedImage });
             return;
         }
 
@@ -76,6 +89,8 @@ export class HeroDetail implements OnInit, OnDestroy {
                 next: (h) => {
                     this.hero = h;
                     this.heroForm.patchValue(h);
+                    this.selectedImage = h.imageUrl ?? this.heroImages[0].url;
+
 
                     if (h.arme) {
                         this.armeService.getArme(h.arme)
@@ -164,6 +179,10 @@ export class HeroDetail implements OnInit, OnDestroy {
 
     get name() { return this.heroForm.get('name'); }
     get totalExceeded() { return this.heroForm.hasError('totalPointsExceeded'); }
+    selectImage(url: string): void {
+        this.selectedImage = url;
+        this.heroForm.patchValue({ imageUrl: url });
+    }
 
     get totalPoints() {
         const group = this.heroForm as FormGroup;

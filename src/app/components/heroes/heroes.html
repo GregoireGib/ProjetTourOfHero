@@ -1,15 +1,121 @@
-<button routerLink="/hero/new" class="btn-create">
-    Nouveau héros
-</button>
-<h2>My Heroes</h2>
-<ul class="heroes">
-    @for (hero of heroes; track hero.id) {
-        <li>
-            <a routerLink="/detail/{{hero.id}}">
-                <span class="badge">{{hero.id}}</span>
-                <span class="name">{{hero.name}}</span>
-            </a>
-        </li>
-    }
-</ul>
+<div class="heroes-container">
+    <div class="header">
+        <h2>Mes Héros</h2>
+        <button routerLink="/hero/new" class="btn-create">+ Nouveau héros</button>
+    </div>
 
+    <!-- 🔍 Zone de filtres -->
+    <div class="filters">
+        <input
+            type="text"
+            placeholder="Rechercher un héros..."
+            (input)="onSearchName($event)"
+        />
+
+        <select (change)="onSelectArme($event)">
+            <option value="">Toutes les armes</option>
+            @for (arme of availableArmes; track arme.id) {
+                <option [value]="arme.name">{{ arme.name }}</option>
+            }
+        </select>
+    </div>
+
+    <!-- 🧮 Tableau -->
+    <div class="table-wrapper">
+        <table class="heroes-table">
+            <thead>
+            <tr>
+                <th>Image</th>
+
+                <th (click)="onSort('name')" class="sortable">
+                    Nom
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('name') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('name') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('score')" class="sortable">
+                    Score 🏆
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('score') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('score') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('attaque')" class="sortable">
+                    ⚔️ Attaque
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('attaque') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('attaque') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('esquive')" class="sortable">
+                    🛡️ Esquive
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('esquive') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('esquive') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('pv')" class="sortable">
+                    ❤️ PV
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('pv') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('pv') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('degats')" class="sortable">
+                    💥 Dégâts
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('degats') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('degats') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th>Arme équipée</th>
+            </tr>
+            </thead>
+
+            <tbody>
+                @for (hero of sortedHeroes; track hero.id) {
+                    <tr>
+                        <td>
+                            <img
+                                [src]="hero.imageUrl || '/heros/default.jpg'"
+                                alt="{{ hero.name }}"
+                                class="hero-img"
+                            />
+                        </td>
+                        <td>
+                            <a routerLink="/detail/{{ hero.id }}" class="hero-link">
+                                {{ hero.name }}
+                            </a>
+                        </td>
+                        <td>{{ hero.score ?? 0 }}</td>
+                        <td>{{ hero.attaque }}</td>
+                        <td>{{ hero.esquive }}</td>
+                        <td>{{ hero.pv }}</td>
+                        <td>{{ hero.degats }}</td>
+                        <td>
+                            @if (hero.armeData) {
+                                <div class="weapon-cell">
+                                    <img
+                                        [src]="hero.armeData.imageUrl"
+                                        alt="{{ hero.armeData.name }}"
+                                        class="weapon-img"
+                                    />
+                                    <span>{{ hero.armeData.name }}</span>
+                                </div>
+                            } @else {
+                                <span class="no-weapon">Aucune arme</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

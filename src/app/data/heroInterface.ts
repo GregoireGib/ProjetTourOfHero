@@ -6,4 +6,6 @@ export interface HeroInterface {
     pv: number;
     degats: number;
     arme: string | null;
+    imageUrl?: string;
+    score?: number;
 }

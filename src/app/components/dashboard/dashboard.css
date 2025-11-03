@@ -1,50 +1,208 @@
-/* DashboardComponent's private CSS styles */
-
-h2 {
-    text-align: center;
+.heroes-container {
+    padding: 1.5rem 2rem;
 }
 
-.heroes-menu {
-    padding: 0;
-    margin: auto;
-    max-width: 1000px;
-
-    /* flexbox */
+.header {
     display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: space-around;
-    align-content: flex-start;
-    align-items: flex-start;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
 }
 
-a {
-    background-color: #3f525c;
-    border-radius: 2px;
-    padding: 1rem;
-    font-size: 1.2rem;
-    text-decoration: none;
-    display: inline-block;
-    color: #fff;
+.btn-create {
+    background-color: #1976d2;
+    color: white;
+    border: none;
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-create:hover {
+    background-color: #145ca3;
+}
+
+/* --- Grille des héros --- */
+.heroes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.8rem;
+}
+
+/* --- Carte de héros --- */
+.hero-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
     text-align: center;
+}
+
+.hero-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+}
+
+/* --- Image du héros --- */
+.hero-image {
     width: 100%;
-    min-width: 70px;
-    margin: .5rem auto;
-    box-sizing: border-box;
-
-    /* flexbox */
-    order: 0;
-    flex: 0 1 auto;
-    align-self: auto;
+    background-color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem 0 0.5rem;
 }
 
-@media (min-width: 600px) {
-    a {
-        width: 18%;
-        box-sizing: content-box;
-    }
+.hero-image img {
+    width: 230px;
+    height: 230px;
 }
 
-a:hover {
-    background-color: #000;
+/* --- Section infos (nom, score, etc.) --- */
+.hero-info {
+    width: 100%;
+    height: 100%;
+    background-color: #f7f9fc; /* gris clair descendu ici */
+    padding: 1.2rem;
+    border-top: 1px solid #e0e0e0;
+}
+
+.hero-info h3 {
+    margin: 0.3rem 0 0.5rem 0;
+    font-size: 1.4rem;
+    color: #222;
+}
+
+.score {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #1976d2;
+    margin-bottom: 1rem;
+}
+
+/* --- Bloc des compétences --- */
+.stats-section {
+    background-color: #eaf2ff;
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.2rem;
+    box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.05);
+}
+
+.stats-section h4 {
+    font-size: 1rem;
+    color: #333;
+    margin: 0.6rem 0 1rem 0;
+    text-align: center;
+    font-weight: 600;
+}
+
+/* Grille des compétences */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem 1.2rem;
+}
+
+/* Bloc individuel */
+.stat-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.stat-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.3rem;
+}
+
+/* Ligne des valeurs */
+.stat-values {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.emoji {
+    font-size: 1rem;
+}
+
+.hero-value {
+    font-weight: 600;
+    font-size: 1rem;
+    color: #222;
+}
+
+/* Bonus/malus d’arme */
+.weapon-mod {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.weapon-mod.positive {
+    color: #04b510; /* vert */
+}
+
+.weapon-mod.negative {
+    color: #c62828; /* rouge */
+}
+
+.weapon-mod.zero {
+    color: #939292; /* gris */
+}
+
+.stat-item {
+    font-size: 0.95rem;
+    color: #333;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* --- Arme --- */
+.hero-weapon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 0.8rem;
+}
+
+.hero-weapon img {
+    width: 90px;
+    height: 90px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 2px solid #1976d2;
+    background-color: #fff;
+    transition: transform 0.2s ease;
+}
+
+.hero-weapon img:hover {
+    transform: scale(1.05);
+}
+
+.hero-weapon span {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: #333;
+}
+
+.no-weapon {
+    font-size: 0.9rem;
+    color: #999;
+    font-style: italic;
+    margin-top: 1rem;
 }

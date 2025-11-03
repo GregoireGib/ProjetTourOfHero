@@ -1,57 +1,207 @@
-/* Liste des héros */
-.heroes {
-    margin: 0;
-    padding: 0;
-    list-style-type: none;
-    width: 15rem;
+.heroes-container {
+    padding: 1.5rem 2rem;
 }
 
-/* Chaque élément <li> */
-.heroes li {
-    margin: 0.5rem 0;
-}
-
-/* Les boutons qui contiennent les héros */
-.heroes button {
+.header {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    width: 100%;
-    cursor: pointer;
-
-    background-color: #f8f9fa;
-    border: 1px solid #ddd;
-    border-radius: 0.5rem;
-
-    padding: 0.5rem;
-    font-size: 1rem;
-
-    transition: all 0.2s ease-in-out;
+    margin-bottom: 2rem;
 }
 
-/* Survol */
-.heroes button:hover {
-    background-color: #e9ecef;
-    transform: translateX(4px);
-}
-
-/* Héros sélectionné */
-.heroes button.selected {
-    background-color: #61a7ef;
-    color: white;
-    border-color: #1565c0;
-}
-
-/* Petit badge avec l’ID */
-.heroes .badge {
+.btn-create {
     background-color: #1976d2;
     color: white;
-    padding: 0.4em 0.6em;
-    border-radius: 0.25rem;
-    margin-right: 0.5rem;
-    font-size: 0.85rem;
+    border: none;
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
 }
 
-/* Nom du héros */
-.heroes .name {
-    font-weight: 500;
+.btn-create:hover {
+    background-color: #145ca3;
 }
+
+/* Table générale */
+.table-wrapper {
+    overflow-x: auto;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    background-color: #fff;
+}
+
+.heroes-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px;
+}
+
+.heroes-table th {
+    background-color: #1976d2;
+    color: white;
+    text-align: left;
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.heroes-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #eee;
+    vertical-align: middle;
+}
+
+.heroes-table tr:hover {
+    background-color: #f4f8ff;
+    transition: background-color 0.2s;
+}
+
+/* Héros */
+.hero-img {
+    width: 60px;
+    height: 60px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid #ddd;
+}
+
+.hero-link {
+    text-decoration: none;
+    color: #1976d2;
+    font-weight: 600;
+}
+
+.hero-link:hover {
+    text-decoration: underline;
+}
+
+/* Armes */
+.weapon-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.weapon-img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    background-color: white;
+}
+
+.no-weapon {
+    font-size: 0.9rem;
+    color: #888;
+    font-style: italic;
+}
+/* --- Tri sur colonnes --- */
+.sortable {
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.2s;
+}
+
+.sortable:hover {
+    background-color: rgba(25, 118, 210, 0.1);
+}
+
+th.sortable {
+    position: relative;
+}
+
+th.sortable::after {
+    content: '';
+    position: absolute;
+    right: 10px;
+    font-size: 0.8rem;
+    color: #fff;
+}
+
+
+
+/* --- Hero images --- */
+.hero-img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+/* --- Arme --- */
+.weapon-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.weapon-img {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+    border-radius: 6px;
+    border: 2px solid #1976d2;
+    background: #fff;
+}
+
+.no-weapon {
+    color: #999;
+    font-style: italic;
+}
+
+/* --- Tri --- */
+.sortable {
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    text-align: left;
+}
+
+.sort-icons {
+    display: inline-flex;
+    flex-direction: column;
+    line-height: 0.8;
+    margin-left: 4px;
+    font-size: 0.7rem;
+    color: #bbb;
+}
+
+.sort-icons span.active {
+    color: #1976d2;
+    font-weight: bold;
+}
+
+
+/* --- Zone de filtres --- */
+.filters {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    align-items: center;
+}
+
+.filters input,
+.filters select {
+    padding: 0.5rem 0.8rem;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    background: #fff;
+    transition: border-color 0.2s;
+}
+
+.filters input:focus,
+.filters select:focus {
+    outline: none;
+    border-color: #1976d2;
+    box-shadow: 0 0 3px rgba(25, 118, 210, 0.4);
+}
+
+.filters input {
+    flex: 1;
+}
+

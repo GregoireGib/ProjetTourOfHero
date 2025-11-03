@@ -28,7 +28,10 @@
     display: flex;
     flex-direction: column;
 }
-
+.stat-item input {
+    width: 90%;
+    align-self: center;
+}
 label {
     font-weight: 600;
     color: #1e40af;
@@ -65,7 +68,7 @@ input:focus {
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
+    gap: 0.8rem;
 }
 
 /* --- TOTAL --- */
@@ -130,7 +133,6 @@ input:focus {
 }
 
 
-
 .modal-overlay {
     position: fixed;
     top: 0; left: 0;
@@ -173,3 +175,214 @@ input:focus {
 .close-btn {
     margin-top: 15px;
 }
+
+
+.hero-images {
+    margin-top: 1rem;
+    text-align: center;
+}
+
+.images-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.images-row img {
+    width: 130px;
+    height: 130px;
+    object-fit: cover;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: all 0.2s ease-in-out;
+}
+
+.images-row img:hover {
+    border: 3px solid #4CAF50;
+}
+
+.images-row img.selected {
+    border: 3px solid #4CAF50;
+    box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* --- Arme équipée --- */
+.arme-section {
+    background-color: #eef2ff;
+    border-radius: 0.8rem;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+.arme-card-equipped {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border-radius: 12px;
+    padding: 1rem;
+    gap: 1rem;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+}
+
+.arme-card-equipped img {
+    width: 90px;
+    height: 90px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 2px solid #3b82f6;
+    background: #fff;
+}
+
+.arme-info h4 {
+    margin: 0;
+    color: #1e3a8a;
+    font-size: 1.1rem;
+}
+
+.no-weapon {
+    font-style: italic;
+    color: #888;
+    text-align: center;
+    margin-bottom: 0.8rem;
+}
+
+.arme-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.choose-btn,
+.remove-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.choose-btn {
+    background-color: #2563eb;
+    color: white;
+}
+
+.choose-btn:hover {
+    background-color: #1d4ed8;
+}
+
+.remove-btn {
+    background-color: #ef4444;
+    color: white;
+}
+
+.remove-btn:hover {
+    background-color: #dc2626;
+}
+
+/* --- Modale --- */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    backdrop-filter: blur(3px);
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 100;
+}
+
+.modal {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    width: 440px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    z-index: 200;
+}
+
+.modal h3 {
+    text-align: center;
+    color: #1e3a8a;
+    margin-bottom: 1rem;
+}
+
+.modal-close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    border: none;
+    background: transparent;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: #555;
+    transition: color 0.2s;
+}
+
+.modal-close:hover {
+    color: #ef4444;
+}
+
+/* --- Liste d’armes --- */
+.armes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.arme-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 10px;
+    border: 1px solid #e0e7ff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.arme-card:hover {
+    background: #e0ebff;
+    transform: translateY(-2px);
+}
+
+.arme-card img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2px solid #3b82f6;
+}
+
+.arme-card h4 {
+    margin: 0;
+    font-size: 1rem;
+    color: #1e3a8a;
+}
+
