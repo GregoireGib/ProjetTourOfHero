@@ -1,8 +1,26 @@
 
-<nav>
-    <a routerLink="/dashboard">Dashboard</a>
-    <a routerLink="/heroes">Heroes</a>
-    <a routerLink="/armes">Armes</a>
+<nav class="main-nav">
+    <a routerLink="/dashboard" i18n="@@app.nav.dashboard">Tableau de bord</a>
+    <a routerLink="/heroes" i18n="@@app.nav.heroes">Héros</a>
+    <a routerLink="/armes" i18n="@@app.nav.weapons">Armes</a>
+
+    <button type="button" class="locale-switch" (click)="onToggleLanguage()">
+        @if (language.locale() === 'fr') {
+            <img
+                class="flag-icon"
+                src="/drapeauUK.svg"
+                alt="Passer en anglais"
+                i18n-alt="@@app.switchToEnglish"
+            />
+        } @else {
+            <img
+                class="flag-icon"
+                src="/drapeauFR.svg"
+                alt="Passer en français"
+                i18n-alt="@@app.switchToFrench"
+            />
+        }
+    </button>
 </nav>
 <router-outlet></router-outlet>
 <app-messages></app-messages>

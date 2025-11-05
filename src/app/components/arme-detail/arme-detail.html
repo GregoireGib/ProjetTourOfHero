@@ -1,26 +1,36 @@
 <div class="hero-detail-container">
     <h2>
-        {{ arme ? 'Modifier une arme' : 'Créer une nouvelle arme' }}
+        @if (arme) {
+            <span i18n="@@weaponDetail.editTitle">Modifier une arme</span>
+        } @else {
+            <span i18n="@@weaponDetail.createTitle">Créer une nouvelle arme</span>
+        }
     </h2>
     <form [formGroup]="armeForm" (ngSubmit)="onSubmit()" class="hero-form">
 
         <div class="form-group">
-            <label for="name">Nom</label>
-            <input id="name" type="text" formControlName="name" placeholder="Nom de l'arme" />
+            <label for="name" i18n="@@weaponDetail.nameLabel">Nom</label>
+            <input
+                id="name"
+                type="text"
+                formControlName="name"
+                placeholder="Nom de l'arme"
+                i18n-placeholder="@@weaponDetail.namePlaceholder"
+            />
             @if (name?.invalid && (name?.dirty || name?.touched)) {
                 <div class="error">
                     @if (name?.errors?.['required']) {
-                        <p>Le nom est obligatoire.</p>
+                        <p i18n="@@weaponDetail.nameRequired">Le nom est obligatoire.</p>
                     }
                     @if (name?.errors?.['minlength']) {
-                        <p>Le nom doit contenir au moins 2 caractères.</p>
+                        <p i18n="@@weaponDetail.nameMinlength">Le nom doit contenir au moins 2 caractères.</p>
                     }
                 </div>
             }
         </div>
 
         <div class="image-selector">
-            <label>Image de l’arme</label><br><br>
+            <label i18n="@@weaponDetail.imageLabel">Image de l’arme</label><br><br>
             <div class="images-row">
                 @for (img of armeImages; track img.url) {
                     <img
@@ -35,47 +45,51 @@
 
 
         <div class="stats-section">
-            <h3>Attributs</h3>
+            <h3 i18n="@@weaponDetail.attributesTitle">Attributs</h3>
             <div class="stats-grid">
                 <div class="stat-item">
-                    <label for="attaque">Attaque</label>
+                    <label for="attaque" i18n="@@weaponDetail.attackLabel">Attaque</label>
                     <input id="attaque" type="number" formControlName="attaque" />
                 </div>
 
                 <div class="stat-item">
-                    <label for="esquive">Esquive</label>
+                    <label for="esquive" i18n="@@weaponDetail.dodgeLabel">Esquive</label>
                     <input id="esquive" type="number" formControlName="esquive" />
                 </div>
 
                 <div class="stat-item">
-                    <label for="pv">PV</label>
+                    <label for="pv" i18n="@@weaponDetail.healthLabel">PV</label>
                     <input id="pv" type="number" formControlName="pv" />
                 </div>
 
                 <div class="stat-item">
-                    <label for="degats">Dégâts</label>
+                    <label for="degats" i18n="@@weaponDetail.damageLabel">Dégâts</label>
                     <input id="degats" type="number" formControlName="degats" />
                 </div>
             </div>
         </div>
 
         <div class="total-points">
-            <p>Total des points : <strong>{{ totalPoints }}</strong> / 0</p>
+            <p i18n="@@weaponDetail.totalPoints">Total des points : <strong>{{ totalPoints }}</strong> / 0</p>
 
             @if (totalExceeded) {
-                <div class="error total-error">
+                <div class="error total-error" i18n="@@weaponDetail.totalMustBeZero">
                     La somme des points doit être égale à 0.
                 </div>
             }
             @if (zeroPoints) {
-                <div class="error total-error">
+                <div class="error total-error" i18n="@@weaponDetail.noAllZero">
                     Tous les champs ne peuvent pas être égaux à 0.
                 </div>
             }
         </div>
 
         <button type="submit" [disabled]="armeForm.invalid" class="save-btn">
-            {{ arme ? 'Sauvegarder' : 'Créer l\'arme' }}
+            @if (arme) {
+                <span i18n="@@weaponDetail.saveButton">Sauvegarder</span>
+            } @else {
+                <span i18n="@@weaponDetail.createButton">Créer l'arme</span>
+            }
         </button>
     </form>
 </div>

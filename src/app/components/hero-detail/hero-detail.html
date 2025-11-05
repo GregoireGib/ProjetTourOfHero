@@ -1,16 +1,30 @@
 <div class="hero-detail-container">
-    <h2>{{ hero ? 'Modifier le héros' : 'Créer un nouveau héros' }}</h2>
+    <h2>
+        @if (hero) {
+            <span i18n="@@heroDetail.editTitle">Modifier le héros</span>
+        } @else {
+            <span i18n="@@heroDetail.createTitle">Créer un nouveau héros</span>
+        }
+    </h2>
 
     <form [formGroup]="heroForm" (ngSubmit)="onSubmit()" class="hero-form">
         <!-- Nom -->
         <div class="form-group">
-            <label for="name">Nom</label>
-            <input id="name" type="text" formControlName="name" placeholder="Nom du héros" />
+            <label for="name" i18n="@@heroDetail.nameLabel">Nom</label>
+            <input
+                id="name"
+                type="text"
+                formControlName="name"
+                placeholder="Nom du héros"
+                i18n-placeholder="@@heroDetail.namePlaceholder"
+            />
             @if (name?.invalid && (name?.dirty || name?.touched)) {
                 <div class="error">
-                    @if (name?.errors?.['required']) { <p>Le nom est obligatoire.</p> }
+                    @if (name?.errors?.['required']) {
+                        <p i18n="@@heroDetail.nameRequired">Le nom est obligatoire.</p>
+                    }
                     @if (name?.errors?.['minlength']) {
-                        <p>Le nom doit contenir au moins 2 caractères.</p>
+                        <p i18n="@@heroDetail.nameMinlength">Le nom doit contenir au moins 2 caractères.</p>
                     }
                 </div>
             }
@@ -18,7 +32,7 @@
 
         <!-- Image du héros -->
         <div class="hero-images">
-            <label>Choisir une image</label>
+            <label i18n="@@heroDetail.imageLabel">Choisir une image</label>
             <div class="images-row">
                 @for (img of heroImages; track img.url) {
                     <img
@@ -33,25 +47,25 @@
 
         <!-- Attributs -->
         <div class="stats-section">
-            <h3>Attributs</h3>
+            <h3 i18n="@@heroDetail.attributesTitle">Attributs</h3>
             <div class="stats-grid">
                 <div class="stat-item">
-                    <label for="attaque">Attaque</label>
+                    <label for="attaque" i18n="@@heroDetail.attackLabel">Attaque</label>
                     <input id="attaque" type="number" formControlName="attaque" />
                 </div>
 
                 <div class="stat-item">
-                    <label for="esquive">Esquive</label>
+                    <label for="esquive" i18n="@@heroDetail.dodgeLabel">Esquive</label>
                     <input id="esquive" type="number" formControlName="esquive" />
                 </div>
 
                 <div class="stat-item">
-                    <label for="pv">PV</label>
+                    <label for="pv" i18n="@@heroDetail.healthLabel">PV</label>
                     <input id="pv" type="number" formControlName="pv" />
                 </div>
 
                 <div class="stat-item">
-                    <label for="degats">Dégâts</label>
+                    <label for="degats" i18n="@@heroDetail.damageLabel">Dégâts</label>
                     <input id="degats" type="number" formControlName="degats" />
                 </div>
             </div>
@@ -59,46 +73,50 @@
 
         <!-- Total des points -->
         <div class="total-points">
-            <p>Total des points : <strong>{{ totalPoints }}</strong> / 40</p>
+            <p i18n="@@heroDetail.totalPoints">Total des points : <strong>{{ totalPoints }}</strong> / 40</p>
             @if (totalExceeded) {
-                <div class="error total-error">
+                <div class="error total-error" i18n="@@heroDetail.totalExceeded">
                     La somme des points ne doit pas dépasser 40.
                 </div>
             }
         </div>
 
         @if (heroForm.hasError('minCarac')) {
-            <div class="error total-error">
+            <div class="error total-error" i18n="@@heroDetail.weaponTooWeak">
                 L’équipement de cette arme rendrait une caractéristique inférieure à 1.
             </div>
         }
 
         <!-- Arme équipée -->
         <div class="arme-section">
-            <h3>Arme équipée</h3>
+            <h3 i18n="@@heroDetail.weaponSectionTitle">Arme équipée</h3>
 
             @if (armeData) {
                 <div class="arme-card-equipped">
                     <img [src]="armeData.imageUrl || '/armes/default.jpg'" alt="{{ armeData.name }}" />
                     <div class="arme-info">
                         <h4>{{ armeData.name }}</h4>
-                        <p>⚔️ Attaque : {{ armeData.attaque }}</p>
-                        <p>🛡️ Esquive : {{ armeData.esquive }}</p>
-                        <p>❤️ PV : {{ armeData.pv }}</p>
-                        <p>💥 Dégâts : {{ armeData.degats }}</p>
+                        <p i18n="@@heroDetail.weaponAttack">⚔️ Attaque : {{ armeData.attaque }}</p>
+                        <p i18n="@@heroDetail.weaponDodge">🛡️ Esquive : {{ armeData.esquive }}</p>
+                        <p i18n="@@heroDetail.weaponHealth">❤️ PV : {{ armeData.pv }}</p>
+                        <p i18n="@@heroDetail.weaponDamage">💥 Dégâts : {{ armeData.degats }}</p>
                     </div>
                 </div>
             } @else {
-                <p class="no-weapon">Aucune arme équipée.</p>
+                <p class="no-weapon" i18n="@@heroDetail.noWeapon">Aucune arme équipée.</p>
             }
 
             <div class="arme-buttons">
                 <button type="button" (click)="openArmeModal()" class="choose-btn">
-                    {{ armeData ? 'Choisir une autre arme' : 'Choisir une arme' }}
+                    @if (armeData) {
+                        <span i18n="@@heroDetail.chooseAnotherWeapon">Choisir une autre arme</span>
+                    } @else {
+                        <span i18n="@@heroDetail.chooseWeapon">Choisir une arme</span>
+                    }
                 </button>
 
                 @if (armeData) {
-                    <button type="button" (click)="retirerArme()" class="remove-btn">
+                    <button type="button" (click)="retirerArme()" class="remove-btn" i18n="@@heroDetail.removeWeapon">
                         Déséquiper l’arme
                     </button>
                 }
@@ -106,7 +124,11 @@
         </div>
 
         <button type="submit" [disabled]="heroForm.invalid" class="save-btn">
-            {{ hero ? 'Sauvegarder' : 'Créer le héros' }}
+            @if (hero) {
+                <span i18n="@@heroDetail.saveButton">Sauvegarder</span>
+            } @else {
+                <span i18n="@@heroDetail.createButton">Créer le héros</span>
+            }
         </button>
     </form>
 
@@ -115,7 +137,7 @@
         <div class="modal-overlay" (click)="closeArmeModal()"></div>
         <div class="modal">
             <button type="button" class="modal-close" (click)="closeArmeModal()">✖</button>
-            <h3>Choisir une arme</h3>
+            <h3 i18n="@@heroDetail.modalTitle">Choisir une arme</h3>
 
             @if (armes.length > 0) {
                 <div class="armes-list">
@@ -124,13 +146,13 @@
                             <img [src]="arme.imageUrl || '/armes/default.jpg'" alt="{{ arme.name }}" />
                             <div>
                                 <h4>{{ arme.name }}</h4>
-                                <p>⚔️ {{ arme.attaque }} | 🛡️ {{ arme.esquive }} | ❤️ {{ arme.pv }} | 💥 {{ arme.degats }}</p>
+                                <p i18n="@@heroDetail.modalStats">⚔️ {{ arme.attaque }} | 🛡️ {{ arme.esquive }} | ❤️ {{ arme.pv }} | 💥 {{ arme.degats }}</p>
                             </div>
                         </div>
                     }
                 </div>
             } @else {
-                <p>Aucune arme disponible.</p>
+                <p i18n="@@heroDetail.noWeaponAvailable">Aucune arme disponible.</p>
             }
         </div>
     }

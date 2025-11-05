@@ -1,7 +1,7 @@
 <div class="armes-container">
     <div class="header">
-        <h2>Les Armes</h2>
-        <button routerLink="/arme/new" class="btn-create">+ Nouvelle arme</button>
+        <h2 i18n="@@weapons.title">Les armes</h2>
+        <button routerLink="/arme/new" class="btn-create" i18n="@@weapons.createButton">+ Nouvelle arme</button>
     </div>
 
     <!-- 🔍 Filtre -->
@@ -9,6 +9,7 @@
         <input
             type="text"
             placeholder="Rechercher une arme..."
+            i18n-placeholder="@@weapons.searchPlaceholder"
             (input)="onSearchName($event)"
         />
     </div>
@@ -18,10 +19,10 @@
         <table class="armes-table">
             <thead>
             <tr>
-                <th>Image</th>
+                <th i18n="@@weapons.table.header.image">Image</th>
 
                 <th (click)="onSort('name')" class="sortable">
-                    Nom
+                    <span i18n="@@weapons.table.header.name">Nom</span>
                     <div class="sort-icons">
                         <span [class.active]="getSortState('name') === 'asc'">▲</span>
                         <span [class.active]="getSortState('name') === 'desc'">▼</span>
@@ -29,7 +30,7 @@
                 </th>
 
                 <th (click)="onSort('attaque')" class="sortable">
-                    ⚔️ Attaque
+                    <span i18n="@@weapons.table.header.attack">⚔️ Attaque</span>
                     <div class="sort-icons">
                         <span [class.active]="getSortState('attaque') === 'asc'">▲</span>
                         <span [class.active]="getSortState('attaque') === 'desc'">▼</span>
@@ -37,7 +38,7 @@
                 </th>
 
                 <th (click)="onSort('esquive')" class="sortable">
-                    🛡️ Esquive
+                    <span i18n="@@weapons.table.header.dodge">🛡️ Esquive</span>
                     <div class="sort-icons">
                         <span [class.active]="getSortState('esquive') === 'asc'">▲</span>
                         <span [class.active]="getSortState('esquive') === 'desc'">▼</span>
@@ -45,7 +46,7 @@
                 </th>
 
                 <th (click)="onSort('pv')" class="sortable">
-                    ❤️ PV
+                    <span i18n="@@weapons.table.header.health">❤️ PV</span>
                     <div class="sort-icons">
                         <span [class.active]="getSortState('pv') === 'asc'">▲</span>
                         <span [class.active]="getSortState('pv') === 'desc'">▼</span>
@@ -53,7 +54,7 @@
                 </th>
 
                 <th (click)="onSort('degats')" class="sortable">
-                    💥 Dégâts
+                    <span i18n="@@weapons.table.header.damage">💥 Dégâts</span>
                     <div class="sort-icons">
                         <span [class.active]="getSortState('degats') === 'asc'">▲</span>
                         <span [class.active]="getSortState('degats') === 'desc'">▼</span>

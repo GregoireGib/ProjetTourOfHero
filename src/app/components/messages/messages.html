@@ -1,6 +1,6 @@
 <div class="messages">
-    <h2>Messages</h2>
-    <button class="clear" (click)="messageService.clear()">Clear</button>
+    <h2 i18n="@@messages.title">Messages</h2>
+    <button class="clear" (click)="messageService.clear()" i18n="@@messages.clear">Effacer</button>
 
     @if(messageService.getMessages().length > 0){
         @for(message of messageService.getMessages(); track message){
@@ -8,6 +8,6 @@
         }
     }
     @else {
-        <div class="no-messages">No messages</div>
+        <div class="no-messages" i18n="@@messages.empty">Aucun message</div>
     }
 </div>

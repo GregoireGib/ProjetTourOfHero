@@ -1,5 +1,5 @@
 <div class="heroes-container">
-<h2>Top Heroes</h2>
+<h2 i18n="@@dashboard.topHeroesTitle">Meilleurs héros</h2>
 <div class="heroes-grid">
     @for (hero of heroes; track hero.id) {
         <div class="hero-card" routerLink="/detail/{{ hero.id }}">
@@ -9,15 +9,15 @@
 
             <div class="hero-info">
                 <h3>{{ hero.name }}</h3>
-                <p class="score">🏆 {{ hero.score ?? 0 }}</p>
+                <p class="score" i18n="@@dashboard.heroScore">🏆 {{ hero.score ?? 0 }}</p>
 
                 <!-- Section compétences -->
                 <div class="stats-section">
-                    <h4>Compétences</h4>
+                    <h4 i18n="@@dashboard.skillsSection">Compétences</h4>
                     <div class="stats-grid">
                         <!-- Attaque -->
                         <div class="stat-block">
-                            <div class="stat-name">Attaque</div>
+                            <div class="stat-name" i18n="@@dashboard.stat.attack">Attaque</div>
                             <div class="stat-values">
                                 <span class="emoji">⚔️</span>
                                 <span class="hero-value">{{ hero.attaque }}</span>
@@ -37,7 +37,7 @@
 
                         <!-- Esquive -->
                         <div class="stat-block">
-                            <div class="stat-name">Esquive</div>
+                            <div class="stat-name" i18n="@@dashboard.stat.dodge">Esquive</div>
                             <div class="stat-values">
                                 <span class="emoji">🛡️</span>
                                 <span class="hero-value">{{ hero.esquive }}</span>
@@ -57,7 +57,7 @@
 
                         <!-- PV -->
                         <div class="stat-block">
-                            <div class="stat-name">PV</div>
+                            <div class="stat-name" i18n="@@dashboard.stat.health">PV</div>
                             <div class="stat-values">
                                 <span class="emoji">❤️</span>
                                 <span class="hero-value">{{ hero.pv }}</span>
@@ -77,7 +77,7 @@
 
                         <!-- Dégâts -->
                         <div class="stat-block">
-                            <div class="stat-name">Dégâts</div>
+                            <div class="stat-name" i18n="@@dashboard.stat.damage">Dégâts</div>
                             <div class="stat-values">
                                 <span class="emoji">💥</span>
                                 <span class="hero-value">{{ hero.degats }}</span>
@@ -106,7 +106,7 @@
                         <span>{{ hero.armeData.name }}</span>
                     </div>
                 } @else {
-                    <p class="no-weapon">Aucune arme</p>
+                    <p class="no-weapon" i18n="@@dashboard.noWeapon">Aucune arme</p>
                 }
             </div>
         </div>

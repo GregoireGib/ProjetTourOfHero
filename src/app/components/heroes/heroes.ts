@@ -41,15 +41,17 @@ export class Heroes implements OnInit {
         this.heroService.getHeroes().subscribe({
             next: (heroes) => {
                 this.heroes = heroes;
+                this.applyFiltersAndSort();
+
                 this.heroes.forEach((hero, i) => {
                     if (hero.arme) {
                         this.armeService.getArme(hero.arme).subscribe({
-                            next: (arme) => (this.heroes[i].armeData = arme),
+                            next: (arme) => {
+                                this.heroes[i].armeData = arme;
+                                this.applyFiltersAndSort();
+                            },
                             error: (err) => console.error(`Erreur arme du héros ${hero.name}:`, err),
-                            complete: () => this.applyFiltersAndSort(),
                         });
-                    } else {
-                        this.applyFiltersAndSort();
                     }
                 });
             },

@@ -1,7 +1,7 @@
 <div class="heroes-container">
     <div class="header">
-        <h2>Mes Héros</h2>
-        <button routerLink="/hero/new" class="btn-create">+ Nouveau héros</button>
+        <h2 i18n="@@heroes.title">Mes héros</h2>
+        <button routerLink="/hero/new" class="btn-create" i18n="@@heroes.createButton">+ Nouveau héros</button>
     </div>
 
     <!-- 🔍 Zone de filtres -->
@@ -9,11 +9,12 @@
         <input
             type="text"
             placeholder="Rechercher un héros..."
+            i18n-placeholder="@@heroes.searchPlaceholder"
             (input)="onSearchName($event)"
         />
 
         <select (change)="onSelectArme($event)">
-            <option value="">Toutes les armes</option>
+            <option value="" i18n="@@heroes.filterAllWeapons">Toutes les armes</option>
             @for (arme of availableArmes; track arme.id) {
                 <option [value]="arme.name">{{ arme.name }}</option>
             }
@@ -25,10 +26,10 @@
         <table class="heroes-table">
             <thead>
             <tr>
-                <th>Image</th>
+                <th i18n="@@heroes.table.header.image">Image</th>
 
                 <th (click)="onSort('name')" class="sortable">
-                    Nom
+                    <span i18n="@@heroes.table.header.name">Nom</span>
                     <div class="sort-icons">
                         <span [class.active]="getSortState('name') === 'asc'">▲</span>
                         <span [class.active]="getSortState('name') === 'desc'">▼</span>
@@ -36,7 +37,7 @@
                 </th>
 
                 <th (click)="onSort('score')" class="sortable">
-                    Score 🏆
+                    <span i18n="@@heroes.table.header.score">Score 🏆</span>
                     <div class="sort-icons">
                         <span [class.active]="getSortState('score') === 'asc'">▲</span>
                         <span [class.active]="getSortState('score') === 'desc'">▼</span>
@@ -44,7 +45,7 @@
                 </th>
 
                 <th (click)="onSort('attaque')" class="sortable">
-                    ⚔️ Attaque
+                    <span i18n="@@heroes.table.header.attack">⚔️ Attaque</span>
                     <div class="sort-icons">
                         <span [class.active]="getSortState('attaque') === 'asc'">▲</span>
                         <span [class.active]="getSortState('attaque') === 'desc'">▼</span>
@@ -52,7 +53,7 @@
                 </th>
 
                 <th (click)="onSort('esquive')" class="sortable">
-                    🛡️ Esquive
+                    <span i18n="@@heroes.table.header.dodge">🛡️ Esquive</span>
                     <div class="sort-icons">
                         <span [class.active]="getSortState('esquive') === 'asc'">▲</span>
                         <span [class.active]="getSortState('esquive') === 'desc'">▼</span>
@@ -60,7 +61,7 @@
                 </th>
 
                 <th (click)="onSort('pv')" class="sortable">
-                    ❤️ PV
+                    <span i18n="@@heroes.table.header.health">❤️ PV</span>
                     <div class="sort-icons">
                         <span [class.active]="getSortState('pv') === 'asc'">▲</span>
                         <span [class.active]="getSortState('pv') === 'desc'">▼</span>
@@ -68,14 +69,14 @@
                 </th>
 
                 <th (click)="onSort('degats')" class="sortable">
-                    💥 Dégâts
+                    <span i18n="@@heroes.table.header.damage">💥 Dégâts</span>
                     <div class="sort-icons">
                         <span [class.active]="getSortState('degats') === 'asc'">▲</span>
                         <span [class.active]="getSortState('degats') === 'desc'">▼</span>
                     </div>
                 </th>
 
-                <th>Arme équipée</th>
+                <th i18n="@@heroes.table.header.equippedWeapon">Arme équipée</th>
             </tr>
             </thead>
 
@@ -110,7 +111,7 @@
                                     <span>{{ hero.armeData.name }}</span>
                                 </div>
                             } @else {
-                                <span class="no-weapon">Aucune arme</span>
+                                <span class="no-weapon" i18n="@@heroes.table.noWeapon">Aucune arme</span>
                             }
                         </td>
                     </tr>
