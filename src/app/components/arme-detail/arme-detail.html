@@ -29,18 +29,15 @@
             }
         </div>
 
-        <div class="image-selector">
-            <label i18n="@@weaponDetail.imageLabel">Image de l’arme</label><br><br>
-            <div class="images-row">
-                @for (img of armeImages; track img.url) {
-                    <img
-                        [src]="img.url"
-                        [alt]="img.name"
-                        (click)="selectImage(img.url)"
-                        [class.selected]="selectedImage === img.url"
-                    />
-                }
+        <div class="form-group">
+            <label i18n="@@weaponDetail.imageLabel">Image de l’arme</label>
+            <input type="file" accept="image/*" (change)="onFileSelected($event)" />
+            <div class="image-preview">
+                <img [src]="previewUrl || '/armes/epee.jpeg'" alt="Preview" />
             </div>
+            @if (uploading) {
+                <p class="uploading" i18n="@@weaponDetail.uploading">Téléversement de l'image...</p>
+            }
         </div>
 
 

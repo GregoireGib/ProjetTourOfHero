@@ -34,7 +34,7 @@ export class HerointerfaceService {
         await updateDoc(docRef, data);
     }
 
-    addHero(hero: HeroInterface): Promise<void> {
+    addHero(hero: Omit<HeroInterface, 'id'>): Promise<void> {
         const heroCollection = collection(this.firestore, HerointerfaceService.url);
         return addDoc(heroCollection, hero).then(() => {});
     }

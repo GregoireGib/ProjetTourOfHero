@@ -31,18 +31,15 @@
         </div>
 
         <!-- Image du héros -->
-        <div class="hero-images">
+        <div class="form-group">
             <label i18n="@@heroDetail.imageLabel">Choisir une image</label>
-            <div class="images-row">
-                @for (img of heroImages; track img.url) {
-                    <img
-                        [src]="img.url"
-                        [alt]="img.name"
-                        [class.selected]="selectedImage === img.url"
-                        (click)="selectImage(img.url)"
-                    />
-                }
+            <input type="file" accept="image/*" (change)="onFileSelected($event)" />
+            <div class="image-preview">
+                <img [src]="previewUrl || '/heros/1.jpg'" alt="Preview" />
             </div>
+            @if (uploading) {
+                <p class="uploading" i18n="@@heroDetail.uploading">Téléversement de l'image...</p>
+            }
         </div>
 
         <!-- Attributs -->
@@ -93,7 +90,7 @@
 
             @if (armeData) {
                 <div class="arme-card-equipped">
-                    <img [src]="armeData.imageUrl || '/armes/default.jpg'" alt="{{ armeData.name }}" />
+                    <img [src]="armeData.imageUrl || '/armes/epee.jpeg'" alt="{{ armeData.name }}" />
                     <div class="arme-info">
                         <h4>{{ armeData.name }}</h4>
                         <p i18n="@@heroDetail.weaponAttack">⚔️ Attaque : {{ armeData.attaque }}</p>
@@ -143,7 +140,7 @@
                 <div class="armes-list">
                     @for (arme of armes; track arme.id) {
                         <div class="arme-card" (click)="selectArme(arme)">
-                            <img [src]="arme.imageUrl || '/armes/default.jpg'" alt="{{ arme.name }}" />
+                            <img [src]="arme.imageUrl || '/armes/epee.jpeg'" alt="{{ arme.name }}" />
                             <div>
                                 <h4>{{ arme.name }}</h4>
                                 <p i18n="@@heroDetail.modalStats">⚔️ {{ arme.attaque }} | 🛡️ {{ arme.esquive }} | ❤️ {{ arme.pv }} | 💥 {{ arme.degats }}</p>

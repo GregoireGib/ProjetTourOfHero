@@ -7,5 +7,4 @@ export interface HeroInterface {
     degats: number;
     arme: string | null;
     imageUrl?: string;
-    score?: number;
 }

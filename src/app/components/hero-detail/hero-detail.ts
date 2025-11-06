@@ -16,6 +16,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { MessageService } from '../../services/messageService';
 import { ArmeService } from '../../services/arme-service';
 import { ArmeInterface } from '../../data/armeInterface';
+import { StorageService } from '../../services/storage.service';
 
 
 @Component({
@@ -38,22 +39,17 @@ export class HeroDetail implements OnInit, OnDestroy {
     private messageService = inject(MessageService);
     private router = inject(Router);
     private armeService = inject(ArmeService);
+    private storageService = inject(StorageService);
 
     showArmeModal = false;
     armes: ArmeInterface[] = [];
     armeData?: ArmeInterface;
 
 
-    heroImages = [
-        { url: '/heros/1.jpg', name: 'Héros 1' },
-        { url: '/heros/2.jpg', name: 'Héros 2' },
-        { url: '/heros/3.jpg', name: 'Héros 3' },
-        { url: '/heros/4.jpg', name: 'Héros 4' },
-        { url: '/heros/5.jpg', name: 'Héros 5' },
-        { url: '/heros/6.jpg', name: 'Héros 6' },
-    ];
-
-    selectedImage = this.heroImages[0].url; // image par défaut
+    previewUrl = '/heros/1.jpg';
+    private objectUrl?: string;
+    selectedFile?: File;
+    uploading = false;
 
     heroForm!: FormGroup;
     private destroy$ = new Subject<void>();
@@ -79,7 +75,8 @@ export class HeroDetail implements OnInit, OnDestroy {
         if (id === 'new' || !id) {
             // Mode création
             this.hero = undefined;
-            this.heroForm.patchValue({ imageUrl: this.selectedImage });
+            this.heroForm.patchValue({ imageUrl: '' });
+            this.previewUrl = '/heros/1.jpg';
             return;
         }
 
@@ -89,7 +86,7 @@ export class HeroDetail implements OnInit, OnDestroy {
                 next: (h) => {
                     this.hero = h;
                     this.heroForm.patchValue(h);
-                    this.selectedImage = h.imageUrl ?? this.heroImages[0].url;
+                    this.previewUrl = h.imageUrl ?? '/heros/1.jpg';
 
 
                     if (h.arme) {
@@ -155,14 +152,33 @@ export class HeroDetail implements OnInit, OnDestroy {
         const heroData = this.heroForm.value;
 
         try {
+            let imageUrl = this.heroForm.get('imageUrl')?.value as string | undefined;
+
+            if (this.selectedFile) {
+                this.uploading = true;
+                imageUrl = await this.storageService.uploadFile('heroes', this.selectedFile);
+            }
+
             if (!this.hero) {
                 // Création d'un nouveau héros
-                await this.heroService.addHero(heroData);
+                const newHero = {
+                    ...heroData,
+                    imageUrl: imageUrl || undefined,
+                } satisfies Omit<HeroInterface, 'id'>;
+                await this.heroService.addHero(newHero);
                 this.messageService.add(`✅ Héros ${heroData.name} créé avec succès !`);
             } else {
                 // Mise à jour
-                const updatedHero = { ...this.hero, ...heroData };
+                const oldImageUrl = this.hero.imageUrl;
+                const updatedHero: HeroInterface = {
+                    ...this.hero,
+                    ...heroData,
+                    imageUrl: imageUrl || undefined,
+                };
                 await this.heroService.updateHero(updatedHero);
+                if (this.selectedFile && oldImageUrl && oldImageUrl !== updatedHero.imageUrl) {
+                    await this.storageService.deleteFileByUrl(oldImageUrl);
+                }
                 this.messageService.add(`✅ ${updatedHero.name} a été mis à jour avec succès !`);
             }
 
@@ -173,16 +189,14 @@ export class HeroDetail implements OnInit, OnDestroy {
         } catch (err) {
             console.error('Erreur sauvegarde héros:', err);
             this.messageService.add(`❌ Erreur lors de la sauvegarde : ${err}`);
+        } finally {
+            this.uploading = false;
         }
     }
 
 
     get name() { return this.heroForm.get('name'); }
     get totalExceeded() { return this.heroForm.hasError('totalPointsExceeded'); }
-    selectImage(url: string): void {
-        this.selectedImage = url;
-        this.heroForm.patchValue({ imageUrl: url });
-    }
 
     get totalPoints() {
         const group = this.heroForm as FormGroup;
@@ -228,5 +242,23 @@ export class HeroDetail implements OnInit, OnDestroy {
     ngOnDestroy(): void {
         this.destroy$.next();
         this.destroy$.complete();
+        if (this.objectUrl) {
+            URL.revokeObjectURL(this.objectUrl);
+        }
+    }
+
+    onFileSelected(event: Event): void {
+        const input = event.target as HTMLInputElement;
+        if (!input.files || input.files.length === 0) {
+            return;
+        }
+        const file = input.files[0];
+        if (this.objectUrl) {
+            URL.revokeObjectURL(this.objectUrl);
+        }
+        this.selectedFile = file;
+        this.objectUrl = URL.createObjectURL(file);
+        this.previewUrl = this.objectUrl;
+        this.heroForm.patchValue({ imageUrl: '' });
     }
 }

@@ -36,14 +36,6 @@
                     </div>
                 </th>
 
-                <th (click)="onSort('score')" class="sortable">
-                    <span i18n="@@heroes.table.header.score">Score 🏆</span>
-                    <div class="sort-icons">
-                        <span [class.active]="getSortState('score') === 'asc'">▲</span>
-                        <span [class.active]="getSortState('score') === 'desc'">▼</span>
-                    </div>
-                </th>
-
                 <th (click)="onSort('attaque')" class="sortable">
                     <span i18n="@@heroes.table.header.attack">⚔️ Attaque</span>
                     <div class="sort-icons">
@@ -85,7 +77,7 @@
                     <tr>
                         <td>
                             <img
-                                [src]="hero.imageUrl || '/heros/default.jpg'"
+                                [src]="hero.imageUrl || '/heros/1.jpg'"
                                 alt="{{ hero.name }}"
                                 class="hero-img"
                             />
@@ -95,7 +87,6 @@
                                 {{ hero.name }}
                             </a>
                         </td>
-                        <td>{{ hero.score ?? 0 }}</td>
                         <td>{{ hero.attaque }}</td>
                         <td>{{ hero.esquive }}</td>
                         <td>{{ hero.pv }}</td>
@@ -104,7 +95,7 @@
                             @if (hero.armeData) {
                                 <div class="weapon-cell">
                                     <img
-                                        [src]="hero.armeData.imageUrl"
+                                        [src]="hero.armeData.imageUrl || '/armes/epee.jpeg'"
                                         alt="{{ hero.armeData.name }}"
                                         class="weapon-img"
                                     />

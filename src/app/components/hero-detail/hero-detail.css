@@ -177,37 +177,27 @@ input:focus {
 }
 
 
-.hero-images {
-    margin-top: 1rem;
-    text-align: center;
-}
-
-.images-row {
+.image-preview {
+    margin-top: 0.75rem;
     display: flex;
     justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 10px;
 }
 
-.images-row img {
-    width: 130px;
-    height: 130px;
+.image-preview img {
+    width: 150px;
+    height: 150px;
     object-fit: cover;
-    border-radius: 8px;
-    cursor: pointer;
-    border: 3px solid transparent;
-    transition: all 0.2s ease-in-out;
+    border-radius: 10px;
+    border: 2px solid #3b82f6;
+    background-color: #fff;
 }
 
-.images-row img:hover {
-    border: 3px solid #4CAF50;
-}
-
-.images-row img.selected {
-    border: 3px solid #4CAF50;
-    box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
-
+.uploading {
+    margin-top: 0.5rem;
+    text-align: center;
+    color: #2563eb;
+    font-size: 0.9rem;
+    font-style: italic;
 }
 
 

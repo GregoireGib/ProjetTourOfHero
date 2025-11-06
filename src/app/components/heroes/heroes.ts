@@ -6,7 +6,7 @@ import { HerointerfaceService } from '../../services/herointerface-service';
 import { ArmeService } from '../../services/arme-service';
 import { ArmeInterface } from '../../data/armeInterface';
 
-type SortColumn = 'name' | 'score' | 'attaque' | 'esquive' | 'pv' | 'degats' | '';
+type SortColumn = 'name' | 'attaque' | 'esquive' | 'pv' | 'degats' | '';
 type SortDirection = 'asc' | 'desc' | '';
 
 @Component({

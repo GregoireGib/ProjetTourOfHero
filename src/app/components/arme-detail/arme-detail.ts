@@ -14,6 +14,7 @@ import { ArmeService } from '../../services/arme-service';
 import { ArmeInterface } from '../../data/armeInterface';
 import { Subject, takeUntil } from 'rxjs';
 import { MessageService } from '../../services/messageService';
+import { StorageService } from '../../services/storage.service';
 
 
 @Component({
@@ -35,15 +36,12 @@ export class ArmeDetail implements OnInit, OnDestroy {
     private fb = inject(FormBuilder);
     private messageService = inject(MessageService);
     private router = inject(Router);
-    armeImages = [
-        { url: '/armes/epee.jpeg', name: 'Épée' },
-        { url: '/armes/arc.jpg', name: 'Arc' },
-        { url: '/armes/baton.jpg', name: 'Bâton' },
-        { url: '/armes/hache.jpg', name: 'Hache' },
-    ];
+    private storageService = inject(StorageService);
 
-    // Image sélectionnée (par défaut la première)
-    selectedImage = this.armeImages[0].url;
+    previewUrl = '/armes/epee.jpeg';
+    private objectUrl?: string;
+    selectedFile?: File;
+    uploading = false;
 
 
     armeForm!: FormGroup;
@@ -68,8 +66,8 @@ export class ArmeDetail implements OnInit, OnDestroy {
         if (id === 'new' || !id) {
             // Mode création
             this.arme = undefined;
-            this.selectedImage = this.armeImages[0].url;
-            this.armeForm.patchValue({ imageUrl: this.selectedImage });
+            this.previewUrl = '/armes/epee.jpeg';
+            this.armeForm.patchValue({ imageUrl: '' });
             return;
         }
 
@@ -79,7 +77,7 @@ export class ArmeDetail implements OnInit, OnDestroy {
                 next: (a) => {
                     this.arme = a;
                     this.armeForm.patchValue(a);
-                    this.selectedImage = a.imageUrl ?? this.armeImages[0].url;
+                    this.previewUrl = a.imageUrl ?? '/armes/epee.jpeg';
                 },
                 error: (err) => console.error('Erreur récupération de l\'arme :', err)
             });
@@ -120,14 +118,33 @@ export class ArmeDetail implements OnInit, OnDestroy {
         const armeData = this.armeForm.value;
 
         try {
+            let imageUrl = this.armeForm.get('imageUrl')?.value as string | undefined;
+
+            if (this.selectedFile) {
+                this.uploading = true;
+                imageUrl = await this.storageService.uploadFile('armes', this.selectedFile);
+            }
+
             if (!this.arme) {
                 // Mode création
-                await this.armeDetail.addArme(armeData);
+                const newArme = {
+                    ...armeData,
+                    imageUrl: imageUrl || undefined,
+                } satisfies Omit<ArmeInterface, 'id'>;
+                await this.armeDetail.addArme(newArme);
                 this.messageService.add(`✅ Arme ${armeData.name} créée avec succès !`);
             } else {
                 // Mode mise à jour
-                const updateArme = { ...this.arme, ...armeData };
+                const oldImageUrl = this.arme.imageUrl;
+                const updateArme: ArmeInterface = {
+                    ...this.arme,
+                    ...armeData,
+                    imageUrl: imageUrl || undefined,
+                };
                 await this.armeDetail.updateArme(updateArme);
+                if (this.selectedFile && oldImageUrl && oldImageUrl !== updateArme.imageUrl) {
+                    await this.storageService.deleteFileByUrl(oldImageUrl);
+                }
                 this.messageService.add(`✅ ${updateArme.name} mise à jour avec succès !`);
             }
 
@@ -138,13 +155,11 @@ export class ArmeDetail implements OnInit, OnDestroy {
         } catch (err) {
             console.error('Erreur sauvegarde arme:', err);
             this.messageService.add(`❌ Erreur lors de la sauvegarde : ${err}`);
+        } finally {
+            this.uploading = false;
         }
     }
 
-    selectImage(url: string): void {
-        this.selectedImage = url;
-        this.armeForm.patchValue({ imageUrl: url });
-    }
 
     get name() { return this.armeForm.get('name'); }
     get totalExceeded() { return this.armeForm.hasError('totalPoints'); }
@@ -162,5 +177,23 @@ export class ArmeDetail implements OnInit, OnDestroy {
     ngOnDestroy(): void {
         this.destroy$.next();
         this.destroy$.complete();
+        if (this.objectUrl) {
+            URL.revokeObjectURL(this.objectUrl);
+        }
+    }
+
+    onFileSelected(event: Event): void {
+        const input = event.target as HTMLInputElement;
+        if (!input.files || input.files.length === 0) {
+            return;
+        }
+        const file = input.files[0];
+        if (this.objectUrl) {
+            URL.revokeObjectURL(this.objectUrl);
+        }
+        this.selectedFile = file;
+        this.objectUrl = URL.createObjectURL(file);
+        this.previewUrl = this.objectUrl;
+        this.armeForm.patchValue({ imageUrl: '' });
     }
 }
