@@ -125,11 +125,13 @@ export class ArmeDetail implements OnInit, OnDestroy {
                 imageUrl = await this.storageService.uploadFile('armes', this.selectedFile);
             }
 
+            const normalizedImageUrl = imageUrl?.trim() ?? '';
+
             if (!this.arme) {
                 // Mode création
                 const newArme = {
                     ...armeData,
-                    imageUrl: imageUrl || undefined,
+                    imageUrl: normalizedImageUrl,
                 } satisfies Omit<ArmeInterface, 'id'>;
                 await this.armeDetail.addArme(newArme);
                 this.messageService.add(`✅ Arme ${armeData.name} créée avec succès !`);
@@ -139,7 +141,7 @@ export class ArmeDetail implements OnInit, OnDestroy {
                 const updateArme: ArmeInterface = {
                     ...this.arme,
                     ...armeData,
-                    imageUrl: imageUrl || undefined,
+                    imageUrl: normalizedImageUrl,
                 };
                 await this.armeDetail.updateArme(updateArme);
                 if (this.selectedFile && oldImageUrl && oldImageUrl !== updateArme.imageUrl) {

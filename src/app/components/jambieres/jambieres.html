@@ -1,0 +1,87 @@
+<div class="jambieres-container">
+    <div class="header">
+        <h2>Jambières</h2>
+        <button routerLink="/jambiere/new" class="btn-create">+ Nouvelle jambière</button>
+    </div>
+
+    <div class="filters">
+        <input
+            type="text"
+            placeholder="Rechercher une jambière..."
+            (input)="onSearchName($event)"
+        />
+    </div>
+
+    <div class="table-wrapper">
+        <table class="jambieres-table">
+            <thead>
+            <tr>
+                <th>Image</th>
+
+                <th (click)="onSort('name')" class="sortable">
+                    <span>Nom</span>
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('name') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('name') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('attaque')" class="sortable">
+                    <span>⚔️ Attaque</span>
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('attaque') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('attaque') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('esquive')" class="sortable">
+                    <span>🛡️ Esquive</span>
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('esquive') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('esquive') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('pv')" class="sortable">
+                    <span>❤️ PV</span>
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('pv') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('pv') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('degats')" class="sortable">
+                    <span>💥 Dégâts</span>
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('degats') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('degats') === 'desc'">▼</span>
+                    </div>
+                </th>
+            </tr>
+            </thead>
+
+            <tbody>
+                @for (jambiere of sortedJambieres; track jambiere.id) {
+                    <tr>
+                        <td>
+                            <img
+                                [src]="jambiere.imageUrl || '/jambieres/1.jpeg'"
+                                alt="{{ jambiere.name }}"
+                                class="jambiere-img"
+                            />
+                        </td>
+                        <td>
+                            <a routerLink="/jambiere-detail/{{ jambiere.id }}" class="jambiere-link">
+                                {{ jambiere.name }}
+                            </a>
+                        </td>
+                        <td>{{ jambiere.attaque }}</td>
+                        <td>{{ jambiere.esquive }}</td>
+                        <td>{{ jambiere.pv }}</td>
+                        <td>{{ jambiere.degats }}</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

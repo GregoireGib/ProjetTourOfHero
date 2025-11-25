@@ -1,0 +1,87 @@
+<div class="casques-container">
+    <div class="header">
+        <h2>Casques</h2>
+        <button routerLink="/casque/new" class="btn-create">+ Nouveau casque</button>
+    </div>
+
+    <div class="filters">
+        <input
+            type="text"
+            placeholder="Rechercher un casque..."
+            (input)="onSearchName($event)"
+        />
+    </div>
+
+    <div class="table-wrapper">
+        <table class="casques-table">
+            <thead>
+            <tr>
+                <th>Image</th>
+
+                <th (click)="onSort('name')" class="sortable">
+                    <span>Nom</span>
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('name') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('name') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('attaque')" class="sortable">
+                    <span>⚔️ Attaque</span>
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('attaque') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('attaque') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('esquive')" class="sortable">
+                    <span>🛡️ Esquive</span>
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('esquive') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('esquive') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('pv')" class="sortable">
+                    <span>❤️ PV</span>
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('pv') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('pv') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('degats')" class="sortable">
+                    <span>💥 Dégâts</span>
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('degats') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('degats') === 'desc'">▼</span>
+                    </div>
+                </th>
+            </tr>
+            </thead>
+
+            <tbody>
+                @for (casque of sortedCasques; track casque.id) {
+                    <tr>
+                        <td>
+                            <img
+                                [src]="casque.imageUrl || '/casques/1.jpeg'"
+                                alt="{{ casque.name }}"
+                                class="casque-img"
+                            />
+                        </td>
+                        <td>
+                            <a routerLink="/casque-detail/{{ casque.id }}" class="casque-link">
+                                {{ casque.name }}
+                            </a>
+                        </td>
+                        <td>{{ casque.attaque }}</td>
+                        <td>{{ casque.esquive }}</td>
+                        <td>{{ casque.pv }}</td>
+                        <td>{{ casque.degats }}</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -4,6 +4,12 @@ import { HeroDetail } from './components/hero-detail/hero-detail';
 import {Dashboard} from './components/dashboard/dashboard';
 import {Armes} from './components/armes/armes';
 import {ArmeDetail} from './components/arme-detail/arme-detail';
+import { Casques } from './components/casques/casques';
+import { CasqueDetail } from './components/casque-detail/casque-detail';
+import { Plastrons } from './components/plastrons/plastrons';
+import { PlastronDetail } from './components/plastron-detail/plastron-detail';
+import { Jambieres } from './components/jambieres/jambieres';
+import { JambiereDetail } from './components/jambiere-detail/jambiere-detail';
 
 export const routes: Routes = [
     { path: '', redirectTo: '/dashboard', pathMatch: 'full' },
@@ -14,5 +20,14 @@ export const routes: Routes = [
     { path: 'armes', component: Armes },
     { path: 'arme-detail/:id', component: ArmeDetail },
     { path: 'arme/new', component: ArmeDetail },
+    { path: 'casques', component: Casques },
+    { path: 'casque-detail/:id', component: CasqueDetail },
+    { path: 'casque/new', component: CasqueDetail },
+    { path: 'plastrons', component: Plastrons },
+    { path: 'plastron-detail/:id', component: PlastronDetail },
+    { path: 'plastron/new', component: PlastronDetail },
+    { path: 'jambieres', component: Jambieres },
+    { path: 'jambiere-detail/:id', component: JambiereDetail },
+    { path: 'jambiere/new', component: JambiereDetail },
 
 ];

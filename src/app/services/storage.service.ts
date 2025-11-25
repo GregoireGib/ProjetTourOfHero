@@ -11,7 +11,7 @@ import {
 export class StorageService {
     constructor(private storage: Storage) {}
 
-    async uploadFile(folder: 'heroes' | 'armes', file: File): Promise<string> {
+    async uploadFile(folder: 'heroes' | 'armes' | 'casques' | 'plastrons' | 'jambieres', file: File): Promise<string> {
         const sanitizedName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
         const timestamp = Date.now();
         const storageRef = ref(this.storage, `${folder}/${timestamp}-${sanitizedName}`);

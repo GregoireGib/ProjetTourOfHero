@@ -1,0 +1,89 @@
+<div class="gear-detail-container">
+    <h2>
+        @if (plastron) {
+            <span>Modifier un plastron</span>
+        } @else {
+            <span>Créer un plastron</span>
+        }
+    </h2>
+    <form [formGroup]="plastronForm" (ngSubmit)="onSubmit()" class="gear-form">
+        <div class="form-group">
+            <label for="name">Nom</label>
+            <input
+                id="name"
+                type="text"
+                formControlName="name"
+                placeholder="Nom du plastron"
+            />
+            @if (name?.invalid && (name?.dirty || name?.touched)) {
+                <div class="error">
+                    @if (name?.errors?.['required']) {
+                        <p>Le nom est obligatoire.</p>
+                    }
+                    @if (name?.errors?.['minlength']) {
+                        <p>Le nom doit contenir au moins 2 caractères.</p>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="form-group">
+            <label>Image</label>
+            <input type="file" accept="image/*" (change)="onFileSelected($event)" />
+            <div class="image-preview">
+                <img [src]="previewUrl || '/plastrons/1.jpeg'" alt="Preview" />
+            </div>
+            @if (uploading) {
+                <p class="uploading">Téléversement en cours...</p>
+            }
+        </div>
+
+        <div class="stats-section">
+            <h3>Attributs</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <label for="attaque">Attaque</label>
+                    <input id="attaque" type="number" formControlName="attaque" />
+                </div>
+
+                <div class="stat-item">
+                    <label for="esquive">Esquive</label>
+                    <input id="esquive" type="number" formControlName="esquive" />
+                </div>
+
+                <div class="stat-item">
+                    <label for="pv">PV</label>
+                    <input id="pv" type="number" formControlName="pv" />
+                </div>
+
+                <div class="stat-item">
+                    <label for="degats">Dégâts</label>
+                    <input id="degats" type="number" formControlName="degats" />
+                </div>
+            </div>
+        </div>
+
+        <div class="total-points">
+            <p>Total des points : <strong>{{ totalPoints }}</strong> / 0</p>
+
+            @if (totalExceeded) {
+                <div class="error total-error">
+                    La somme des points doit être égale à 0.
+                </div>
+            }
+            @if (zeroPoints) {
+                <div class="error total-error">
+                    Tous les champs ne peuvent pas être égaux à 0.
+                </div>
+            }
+        </div>
+
+        <button type="submit" [disabled]="plastronForm.invalid" class="save-btn">
+            @if (plastron) {
+                <span>Sauvegarder</span>
+            } @else {
+                <span>Créer</span>
+            }
+        </button>
+    </form>
+</div>

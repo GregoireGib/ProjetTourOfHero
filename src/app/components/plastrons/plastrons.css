@@ -1,0 +1,110 @@
+.plastrons-container {
+    padding: 1.5rem 2rem;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.btn-create {
+    background-color: #1976d2;
+    color: white;
+    border: none;
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-create:hover {
+    background-color: #145ca3;
+}
+
+.filters {
+    display: flex;
+    margin-bottom: 1.5rem;
+}
+
+.filters input {
+    flex: 1;
+    padding: 0.5rem 0.8rem;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+}
+
+.filters input:focus {
+    outline: none;
+    border-color: #1976d2;
+    box-shadow: 0 0 3px rgba(25, 118, 210, 0.4);
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.plastrons-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.plastrons-table th,
+.plastrons-table td {
+    padding: 0.8rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+.plastrons-table th {
+    background-color: #1976d2;
+    color: white;
+    text-align: left;
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.sort-icons {
+    display: inline-flex;
+    flex-direction: column;
+    line-height: 0.8;
+    margin-left: 4px;
+    font-size: 0.7rem;
+    color: #bbb;
+}
+
+.sort-icons span.active {
+    color: #1976d2;
+    font-weight: bold;
+}
+
+.plastrons-table tr:hover {
+    background-color: #f0f6ff;
+}
+
+.plastron-img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2px solid #1976d2;
+    background: #fff;
+}
+
+.plastron-link {
+    color: #1976d2;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.plastron-link:hover {
+    text-decoration: underline;
+}

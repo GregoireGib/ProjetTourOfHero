@@ -159,11 +159,13 @@ export class HeroDetail implements OnInit, OnDestroy {
                 imageUrl = await this.storageService.uploadFile('heroes', this.selectedFile);
             }
 
+            const normalizedImageUrl = imageUrl?.trim() ?? '';
+
             if (!this.hero) {
                 // Création d'un nouveau héros
                 const newHero = {
                     ...heroData,
-                    imageUrl: imageUrl || undefined,
+                    imageUrl: normalizedImageUrl,
                 } satisfies Omit<HeroInterface, 'id'>;
                 await this.heroService.addHero(newHero);
                 this.messageService.add(`✅ Héros ${heroData.name} créé avec succès !`);
@@ -173,7 +175,7 @@ export class HeroDetail implements OnInit, OnDestroy {
                 const updatedHero: HeroInterface = {
                     ...this.hero,
                     ...heroData,
-                    imageUrl: imageUrl || undefined,
+                    imageUrl: normalizedImageUrl,
                 };
                 await this.heroService.updateHero(updatedHero);
                 if (this.selectedFile && oldImageUrl && oldImageUrl !== updatedHero.imageUrl) {
