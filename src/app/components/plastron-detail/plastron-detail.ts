@@ -68,7 +68,8 @@ export class PlastronDetail implements OnInit, OnDestroy {
             .subscribe({
                 next: (p) => {
                     this.plastron = p;
-                    this.plastronForm.patchValue(p);
+                    const { userId: _userId, ...formValue } = p;
+                    this.plastronForm.patchValue(formValue);
                     this.previewUrl = p.imageUrl ?? '/plastrons/1.jpeg';
                 },
                 error: (err) => console.error('Erreur récupération du plastron:', err),
@@ -123,7 +124,7 @@ export class PlastronDetail implements OnInit, OnDestroy {
                 const newPlastron = {
                     ...plastronData,
                     imageUrl: normalizedImageUrl,
-                } satisfies Omit<PlastronInterface, 'id'>;
+                } satisfies Omit<PlastronInterface, 'id' | 'userId'>;
                 await this.plastronService.addPlastron(newPlastron);
                 this.messageService.add(`Plastron ${plastronData.name} créé avec succès.`);
             } else {

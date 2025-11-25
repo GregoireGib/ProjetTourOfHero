@@ -1,29 +1,48 @@
+@let user = auth.user$ | async;
 
 <nav class="main-nav">
-    <a routerLink="/dashboard" i18n="@@app.nav.dashboard">Tableau de bord</a>
-    <a routerLink="/heroes" i18n="@@app.nav.heroes">Héros</a>
-    <a routerLink="/armes" i18n="@@app.nav.weapons">Armes</a>
-    <a routerLink="/casques">Casques</a>
-    <a routerLink="/plastrons">Plastrons</a>
-    <a routerLink="/jambieres">Jambières</a>
-
-    <button type="button" class="locale-switch" (click)="onToggleLanguage()">
-        @if (language.locale() === 'fr') {
-            <img
-                class="flag-icon"
-                src="/drapeauFR.svg"
-                alt="Passer en français"
-                i18n-alt="@@app.switchToEnglish"
-            />
+    <div class="nav-links">
+        @if (user) {
+            <a routerLink="/dashboard" i18n="@@app.nav.dashboard">Tableau de bord</a>
+            <a routerLink="/heroes" i18n="@@app.nav.heroes">Héros</a>
+            <a routerLink="/armes" i18n="@@app.nav.weapons">Armes</a>
+            <a routerLink="/casques">Casques</a>
+            <a routerLink="/plastrons">Plastrons</a>
+            <a routerLink="/jambieres">Jambières</a>
         } @else {
-            <img
-                class="flag-icon"
-                src="/drapeauUK.svg"
-                alt="Passer en anglais"
-                i18n-alt="@@app.switchToFrench"
-            />
+            <span class="guest-hint" i18n="@@app.nav.guestHint">Connectez-vous pour gérer vos héros.</span>
         }
-    </button>
+    </div>
+
+    <div class="nav-actions">
+        <button type="button" class="locale-switch" (click)="onToggleLanguage()">
+            @if (language.locale() === 'fr') {
+                <img
+                    class="flag-icon"
+                    src="/drapeauFR.svg"
+                    alt="Passer en français"
+                    i18n-alt="@@app.switchToEnglish"
+                />
+            } @else {
+                <img
+                    class="flag-icon"
+                    src="/drapeauUK.svg"
+                    alt="Passer en anglais"
+                    i18n-alt="@@app.switchToFrench"
+                />
+            }
+        </button>
+
+        @if (user) {
+            <span class="user-pill">{{ user.email ?? 'Utilisateur' }}</span>
+            <button type="button" class="logout-btn" (click)="onLogout()" i18n="@@app.nav.logout">Déconnexion</button>
+        } @else {
+            <div class="auth-links">
+                <a routerLink="/login" class="login-link" i18n="@@app.nav.login">Connexion</a>
+                <a routerLink="/register" class="signup-link" i18n="@@app.nav.signup">Créer un compte</a>
+            </div>
+        }
+    </div>
 </nav>
 <router-outlet></router-outlet>
 <app-messages></app-messages>

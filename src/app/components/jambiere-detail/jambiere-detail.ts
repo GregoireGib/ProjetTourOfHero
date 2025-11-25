@@ -68,7 +68,8 @@ export class JambiereDetail implements OnInit, OnDestroy {
             .subscribe({
                 next: (j) => {
                     this.jambiere = j;
-                    this.jambiereForm.patchValue(j);
+                    const { userId: _userId, ...formValue } = j;
+                    this.jambiereForm.patchValue(formValue);
                     this.previewUrl = j.imageUrl ?? '/jambieres/1.jpeg';
                 },
                 error: (err) => console.error('Erreur récupération de la jambière:', err),
@@ -123,7 +124,7 @@ export class JambiereDetail implements OnInit, OnDestroy {
                 const newJambiere = {
                     ...jambiereData,
                     imageUrl: normalizedImageUrl,
-                } satisfies Omit<JambiereInterface, 'id'>;
+                } satisfies Omit<JambiereInterface, 'id' | 'userId'>;
                 await this.jambiereService.addJambiere(newJambiere);
                 this.messageService.add(`Jambière ${jambiereData.name} créée avec succès.`);
             } else {

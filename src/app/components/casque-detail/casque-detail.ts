@@ -68,7 +68,8 @@ export class CasqueDetail implements OnInit, OnDestroy {
             .subscribe({
                 next: (c) => {
                     this.casque = c;
-                    this.casqueForm.patchValue(c);
+                    const { userId: _userId, ...formValue } = c;
+                    this.casqueForm.patchValue(formValue);
                     this.previewUrl = c.imageUrl ?? '/casques/1.jpeg';
                 },
                 error: (err) => console.error("Erreur récupération du casque:", err),
@@ -123,7 +124,7 @@ export class CasqueDetail implements OnInit, OnDestroy {
                 const newCasque = {
                     ...casqueData,
                     imageUrl: normalizedImageUrl,
-                } satisfies Omit<CasqueInterface, 'id'>;
+                } satisfies Omit<CasqueInterface, 'id' | 'userId'>;
                 await this.casqueService.addCasque(newCasque);
                 this.messageService.add(`Casque ${casqueData.name} créé avec succès.`);
             } else {

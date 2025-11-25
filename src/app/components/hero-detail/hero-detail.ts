@@ -85,7 +85,8 @@ export class HeroDetail implements OnInit, OnDestroy {
             .subscribe({
                 next: (h) => {
                     this.hero = h;
-                    this.heroForm.patchValue(h);
+                    const { userId: _userId, ...formValue } = h;
+                    this.heroForm.patchValue(formValue);
                     this.previewUrl = h.imageUrl ?? '/heros/1.jpg';
 
 
@@ -166,7 +167,7 @@ export class HeroDetail implements OnInit, OnDestroy {
                 const newHero = {
                     ...heroData,
                     imageUrl: normalizedImageUrl,
-                } satisfies Omit<HeroInterface, 'id'>;
+                } satisfies Omit<HeroInterface, 'id' | 'userId'>;
                 await this.heroService.addHero(newHero);
                 this.messageService.add(`✅ Héros ${heroData.name} créé avec succès !`);
             } else {

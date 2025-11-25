@@ -76,7 +76,8 @@ export class ArmeDetail implements OnInit, OnDestroy {
             .subscribe({
                 next: (a) => {
                     this.arme = a;
-                    this.armeForm.patchValue(a);
+                    const { userId: _userId, ...formValue } = a;
+                    this.armeForm.patchValue(formValue);
                     this.previewUrl = a.imageUrl ?? '/armes/epee.jpeg';
                 },
                 error: (err) => console.error('Erreur récupération de l\'arme :', err)
@@ -132,7 +133,7 @@ export class ArmeDetail implements OnInit, OnDestroy {
                 const newArme = {
                     ...armeData,
                     imageUrl: normalizedImageUrl,
-                } satisfies Omit<ArmeInterface, 'id'>;
+                } satisfies Omit<ArmeInterface, 'id' | 'userId'>;
                 await this.armeDetail.addArme(newArme);
                 this.messageService.add(`✅ Arme ${armeData.name} créée avec succès !`);
             } else {

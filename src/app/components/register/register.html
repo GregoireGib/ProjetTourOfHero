@@ -1,0 +1,42 @@
+<div class="auth-card">
+    <h1>Créer un compte</h1>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <label>
+            Email
+            <input type="email" formControlName="email" placeholder="you@example.com" />
+        </label>
+        @if (form.get('email')?.invalid && form.get('email')?.touched) {
+            <p class="error">Veuillez saisir un email valide.</p>
+        }
+
+        <label>
+            Mot de passe
+            <input type="password" formControlName="password" placeholder="••••••••" />
+        </label>
+        @if (form.get('password')?.invalid && form.get('password')?.touched) {
+            <p class="error">Mot de passe requis (6 caractères min.).</p>
+        }
+
+        <label>
+            Confirmez le mot de passe
+            <input type="password" formControlName="confirmPassword" placeholder="••••••••" />
+        </label>
+        @if (passwordMismatch) {
+            <p class="error">Les mots de passe ne correspondent pas.</p>
+        }
+
+        <button type="submit" [disabled]="form.invalid || loading">
+            {{ loading ? 'Création...' : 'Créer mon compte' }}
+        </button>
+
+        @if (errorMessage) {
+            <p class="error">{{ errorMessage }}</p>
+        }
+    </form>
+
+    <p class="auth-link">
+        Vous avez déjà un compte ?
+        <a routerLink="/login">Connectez-vous</a>
+    </p>
+</div>

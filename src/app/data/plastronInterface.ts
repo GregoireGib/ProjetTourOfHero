@@ -1,5 +1,6 @@
 export interface PlastronInterface {
     id: string;
+    userId: string;
     name: string;
     attaque: number;
     esquive: number;
