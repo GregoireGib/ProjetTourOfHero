@@ -87,10 +87,10 @@
                                 {{ hero.name }}
                             </a>
                         </td>
-                        <td>{{ hero.attaque }}</td>
-                        <td>{{ hero.esquive }}</td>
-                        <td>{{ hero.pv }}</td>
-                        <td>{{ hero.degats }}</td>
+                        <td>{{ getTotalStat(hero, 'attaque') }}</td>
+                        <td>{{ getTotalStat(hero, 'esquive') }}</td>
+                        <td>{{ getTotalStat(hero, 'pv') }}</td>
+                        <td>{{ getTotalStat(hero, 'degats') }}</td>
                         <td>
                             @if (hero.armeData) {
                                 <div class="weapon-cell">
