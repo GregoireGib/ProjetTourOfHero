@@ -1,156 +1,273 @@
-<div class="hero-detail-container">
-    <h2>
-        @if (hero) {
-            <span i18n="@@heroDetail.editTitle">Modifier le héros</span>
-        } @else {
-            <span i18n="@@heroDetail.createTitle">Créer un nouveau héros</span>
-        }
-    </h2>
-
-    <form [formGroup]="heroForm" (ngSubmit)="onSubmit()" class="hero-form">
-        <!-- Nom -->
-        <div class="form-group">
-            <label for="name" i18n="@@heroDetail.nameLabel">Nom</label>
-            <input
-                id="name"
-                type="text"
-                formControlName="name"
-                placeholder="Nom du héros"
-                i18n-placeholder="@@heroDetail.namePlaceholder"
-            />
-            @if (name?.invalid && (name?.dirty || name?.touched)) {
-                <div class="error">
-                    @if (name?.errors?.['required']) {
-                        <p i18n="@@heroDetail.nameRequired">Le nom est obligatoire.</p>
-                    }
-                    @if (name?.errors?.['minlength']) {
-                        <p i18n="@@heroDetail.nameMinlength">Le nom doit contenir au moins 2 caractères.</p>
-                    }
+<div class="hero-detail-page">
+    <form [formGroup]="heroForm" (ngSubmit)="onSubmit()" class="hero-form-layout">
+        <div class="hero-main-row">
+            <div class="stats-section top-stats">
+                <div class="panel-title">
+                    <h2>
+                        @if (hero) {
+                            <span i18n="@@heroDetail.editTitle">Modifier le héros</span>
+                        } @else {
+                            <span i18n="@@heroDetail.createTitle">Créer un nouveau héros</span>
+                        }
+                    </h2>
                 </div>
-            }
-        </div>
-
-        <!-- Image du héros -->
-        <div class="form-group">
-            <label i18n="@@heroDetail.imageLabel">Choisir une image</label>
-            <input type="file" accept="image/*" (change)="onFileSelected($event)" />
-            <div class="image-preview">
-                <img [src]="previewUrl || '/heros/1.jpg'" alt="Preview" />
-            </div>
-            @if (uploading) {
-                <p class="uploading" i18n="@@heroDetail.uploading">Téléversement de l'image...</p>
-            }
-        </div>
-
-        <!-- Attributs -->
-        <div class="stats-section">
-            <h3 i18n="@@heroDetail.attributesTitle">Attributs</h3>
-            <div class="stats-grid">
-                <div class="stat-item">
-                    <label for="attaque" i18n="@@heroDetail.attackLabel">Attaque</label>
-                    <input id="attaque" type="number" formControlName="attaque" />
-                </div>
-
-                <div class="stat-item">
-                    <label for="esquive" i18n="@@heroDetail.dodgeLabel">Esquive</label>
-                    <input id="esquive" type="number" formControlName="esquive" />
-                </div>
-
-                <div class="stat-item">
-                    <label for="pv" i18n="@@heroDetail.healthLabel">PV</label>
-                    <input id="pv" type="number" formControlName="pv" />
-                </div>
-
-                <div class="stat-item">
-                    <label for="degats" i18n="@@heroDetail.damageLabel">Dégâts</label>
-                    <input id="degats" type="number" formControlName="degats" />
-                </div>
-            </div>
-        </div>
-
-        <!-- Total des points -->
-        <div class="total-points">
-            <p i18n="@@heroDetail.totalPoints">Total des points : <strong>{{ totalPoints }}</strong> / 40</p>
-            @if (totalExceeded) {
-                <div class="error total-error" i18n="@@heroDetail.totalExceeded">
-                    La somme des points ne doit pas dépasser 40.
-                </div>
-            }
-        </div>
-
-        @if (heroForm.hasError('minCarac')) {
-            <div class="error total-error" i18n="@@heroDetail.weaponTooWeak">
-                L’équipement de cette arme rendrait une caractéristique inférieure à 1.
-            </div>
-        }
-
-        <!-- Arme équipée -->
-        <div class="arme-section">
-            <h3 i18n="@@heroDetail.weaponSectionTitle">Arme équipée</h3>
-
-            @if (armeData) {
-                <div class="arme-card-equipped">
-                    <img [src]="armeData.imageUrl || '/armes/epee.jpeg'" alt="{{ armeData.name }}" />
-                    <div class="arme-info">
-                        <h4>{{ armeData.name }}</h4>
-                        <p i18n="@@heroDetail.weaponAttack">⚔️ Attaque : {{ armeData.attaque }}</p>
-                        <p i18n="@@heroDetail.weaponDodge">🛡️ Esquive : {{ armeData.esquive }}</p>
-                        <p i18n="@@heroDetail.weaponHealth">❤️ PV : {{ armeData.pv }}</p>
-                        <p i18n="@@heroDetail.weaponDamage">💥 Dégâts : {{ armeData.degats }}</p>
-                    </div>
-                </div>
-            } @else {
-                <p class="no-weapon" i18n="@@heroDetail.noWeapon">Aucune arme équipée.</p>
-            }
-
-            <div class="arme-buttons">
-                <button type="button" (click)="openArmeModal()" class="choose-btn">
-                    @if (armeData) {
-                        <span i18n="@@heroDetail.chooseAnotherWeapon">Choisir une autre arme</span>
-                    } @else {
-                        <span i18n="@@heroDetail.chooseWeapon">Choisir une arme</span>
-                    }
-                </button>
-
-                @if (armeData) {
-                    <button type="button" (click)="retirerArme()" class="remove-btn" i18n="@@heroDetail.removeWeapon">
-                        Déséquiper l’arme
-                    </button>
-                }
-            </div>
-        </div>
-
-        <button type="submit" [disabled]="heroForm.invalid" class="save-btn">
-            @if (hero) {
-                <span i18n="@@heroDetail.saveButton">Sauvegarder</span>
-            } @else {
-                <span i18n="@@heroDetail.createButton">Créer le héros</span>
-            }
-        </button>
-    </form>
-
-    <!-- MODALE DE CHOIX D’ARME -->
-    @if (showArmeModal) {
-        <div class="modal-overlay" (click)="closeArmeModal()"></div>
-        <div class="modal">
-            <button type="button" class="modal-close" (click)="closeArmeModal()">✖</button>
-            <h3 i18n="@@heroDetail.modalTitle">Choisir une arme</h3>
-
-            @if (armes.length > 0) {
-                <div class="armes-list">
-                    @for (arme of armes; track arme.id) {
-                        <div class="arme-card" (click)="selectArme(arme)">
-                            <img [src]="arme.imageUrl || '/armes/epee.jpeg'" alt="{{ arme.name }}" />
-                            <div>
-                                <h4>{{ arme.name }}</h4>
-                                <p i18n="@@heroDetail.modalStats">⚔️ {{ arme.attaque }} | 🛡️ {{ arme.esquive }} | ❤️ {{ arme.pv }} | 💥 {{ arme.degats }}</p>
-                            </div>
+                <div class="hero-name-field stats-name">
+                    <label for="name" i18n="@@heroDetail.nameLabel">Nom</label>
+                    <input
+                        id="name"
+                        type="text"
+                        formControlName="name"
+                        placeholder="Nom du héros"
+                        i18n-placeholder="@@heroDetail.namePlaceholder"
+                    />
+                    @if (name?.invalid && (name?.dirty || name?.touched)) {
+                        <div class="error">
+                            @if (name?.errors?.['required']) {
+                                <p i18n="@@heroDetail.nameRequired">Le nom est obligatoire.</p>
+                            }
+                            @if (name?.errors?.['minlength']) {
+                                <p i18n="@@heroDetail.nameMinlength">Le nom doit contenir au moins 2 caractères.</p>
+                            }
                         </div>
                     }
                 </div>
-            } @else {
-                <p i18n="@@heroDetail.noWeaponAvailable">Aucune arme disponible.</p>
-            }
+                <div class="upload-field">
+                    <label i18n="@@heroDetail.imageLabel">Choisir une image</label>
+                    <input type="file" accept="image/*" (change)="onFileSelected($event)" />
+                </div>
+
+                <h3 i18n="@@heroDetail.attributesTitle">Attributs</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <label for="attaque" i18n="@@heroDetail.attackLabel">Attaque</label>
+                        <input id="attaque" type="number" formControlName="attaque" />
+                    </div>
+
+                    <div class="stat-item">
+                        <label for="esquive" i18n="@@heroDetail.dodgeLabel">Esquive</label>
+                        <input id="esquive" type="number" formControlName="esquive" />
+                    </div>
+
+                    <div class="stat-item">
+                        <label for="pv" i18n="@@heroDetail.healthLabel">PV</label>
+                        <input id="pv" type="number" formControlName="pv" />
+                    </div>
+
+                    <div class="stat-item">
+                        <label for="degats" i18n="@@heroDetail.damageLabel">Dégâts</label>
+                        <input id="degats" type="number" formControlName="degats" />
+                    </div>
+                </div>
+                <div class="total-points">
+                    <p i18n="@@heroDetail.totalPoints">Total des points : <strong>{{ totalPoints }}</strong> / 40</p>
+                </div>
+            </div>
+
+            <div class="hero-image-panel">
+                <div class="image-preview large">
+                    <img [src]="previewUrl || '/heros/1.jpg'" alt="Héro" />
+                </div>
+                @if (uploading) {
+                    <p class="uploading" i18n="@@heroDetail.uploading">Téléversement de l'image...</p>
+                }
+            </div>
+
+            <div class="hero-data-panel">
+                <div class="hero-header-row">
+                    <div class="hero-title">
+                        <h2 i18n="@@heroDetail.equipmentChoiceTitle">Choix de l'équipement</h2>
+                    </div>
+                </div>
+
+                <nav class="equipment-tabs" role="tablist" aria-label="Sélection équipement">
+                    @for (tab of equipmentTabs; track tab.key) {
+                        <button
+                            type="button"
+                            class="equipment-tab"
+                            [class.active]="equipmentTab === tab.key"
+                            (click)="setEquipmentTab(tab.key)"
+                            role="tab"
+                            [attr.aria-selected]="equipmentTab === tab.key"
+                        >
+                            <span class="tab-icon" aria-hidden="true">{{ tab.icon }}</span>
+                            <span class="tab-label">{{ tab.label }}</span>
+                        </button>
+                    }
+                </nav>
+
+                <div class="hero-weapons-panel">
+                    <div class="table-wrapper">
+                        <table class="armes-table">
+                            <thead>
+                                <tr>
+                                    <th i18n="@@weapons.table.header.image">Image</th>
+                                    <th (click)="onSortEquipment('name')" class="sortable">
+                                        <span i18n="@@weapons.table.header.name">Nom</span>
+                                        <div class="sort-icons">
+                                            <span [class.active]="getEquipmentSortState('name') === 'asc'">▲</span>
+                                            <span [class.active]="getEquipmentSortState('name') === 'desc'">▼</span>
+                                        </div>
+                                    </th>
+                                    <th (click)="onSortEquipment('attaque')" class="sortable">
+                                        <span i18n="@@weapons.table.header.attack">⚔️ Attaque</span>
+                                        <div class="sort-icons">
+                                            <span [class.active]="getEquipmentSortState('attaque') === 'asc'">▲</span>
+                                            <span [class.active]="getEquipmentSortState('attaque') === 'desc'">▼</span>
+                                        </div>
+                                    </th>
+                                    <th (click)="onSortEquipment('esquive')" class="sortable">
+                                        <span i18n="@@weapons.table.header.dodge">🛡️ Esquive</span>
+                                        <div class="sort-icons">
+                                            <span [class.active]="getEquipmentSortState('esquive') === 'asc'">▲</span>
+                                            <span [class.active]="getEquipmentSortState('esquive') === 'desc'">▼</span>
+                                        </div>
+                                    </th>
+                                    <th (click)="onSortEquipment('pv')" class="sortable">
+                                        <span i18n="@@weapons.table.header.health">❤️ PV</span>
+                                        <div class="sort-icons">
+                                            <span [class.active]="getEquipmentSortState('pv') === 'asc'">▲</span>
+                                            <span [class.active]="getEquipmentSortState('pv') === 'desc'">▼</span>
+                                        </div>
+                                    </th>
+                                    <th (click)="onSortEquipment('degats')" class="sortable">
+                                        <span i18n="@@weapons.table.header.damage">💥 Dégâts</span>
+                                        <div class="sort-icons">
+                                            <span [class.active]="getEquipmentSortState('degats') === 'asc'">▲</span>
+                                            <span [class.active]="getEquipmentSortState('degats') === 'desc'">▼</span>
+                                        </div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (sortedEquipment.length) {
+                                    @for (item of sortedEquipment; track item.id) {
+                                        <tr>
+                                            <td>
+                                                <img
+                                                    [src]="getEquipmentImage(item)"
+                                                    alt="{{ item.name }}"
+                                                    class="arme-img"
+                                                />
+                                            </td>
+                                            <td>
+                                                <a [routerLink]="getEquipmentDetailLink(item.id)" class="arme-link">
+                                                    {{ item.name }}
+                                                </a>
+                                            </td>
+                                            <td>{{ item.attaque }}</td>
+                                            <td>{{ item.esquive }}</td>
+                                            <td>{{ item.pv }}</td>
+                                            <td>{{ item.degats }}</td>
+                                        </tr>
+                                    }
+                                } @else {
+                                    <tr>
+                                        <td colspan="6" class="empty-table">
+                                            {{ getEquipmentEmptyMessage() }}
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </div>
-    }
+
+        <div class="hero-lower-row">
+            <div class="stats-summary-panel">
+                <h3>Totaux combinés</h3>
+                <p class="summary-hint">Base du héros + équipements actuellement équipés.</p>
+                <div class="stats-summary-grid">
+                    @for (stat of totalEffectiveStatsEntries; track stat.key) {
+                        <div class="stats-summary-item">
+                            <span class="stat-label">
+                                <span class="stat-icon">{{ stat.icon }}</span>
+                                {{ stat.label }}
+                            </span>
+                            <strong>{{ stat.value }}</strong>
+                        </div>
+                    }
+                </div>
+
+                <div class="save-errors">
+                    @if (totalExceeded) {
+                        <div class="error total-error" i18n="@@heroDetail.totalExceeded">
+                            La somme des points ne doit pas dépasser 40.
+                        </div>
+                    }
+
+                    @if (heroForm.hasError('minCarac')) {
+                        <div class="error total-error" i18n="@@heroDetail.weaponTooWeak">
+                            L’équipement de cette arme rendrait une caractéristique inférieure à 1.
+                        </div>
+                    }
+                </div>
+
+                <button type="submit" [disabled]="heroForm.invalid" class="save-btn primary">
+                    @if (hero) {
+                        <span i18n="@@heroDetail.saveButton">Sauvegarder</span>
+                    } @else {
+                        <span i18n="@@heroDetail.createButton">Créer le héros</span>
+                    }
+                </button>
+            </div>
+
+            <div class="equipment-overview-panel">
+                <div class="equipment-overview-header">
+                    <h3>Équipement actuel</h3>
+                </div>
+                <div class="equipment-slots-grid">
+                    @for (slot of equipmentSlots; track slot.key) {
+                        <div class="equipment-slot" [class.has-item]="getEquipmentData(slot.key)">
+                            <div class="slot-header-row">
+                                <div class="slot-header">
+                                    @if (getEquipmentData(slot.key); as equippedItem) {
+                                        <img
+                                            class="slot-image"
+                                            [src]="getEquipmentImage(equippedItem, getSlotCategory(slot.key))"
+                                            alt="{{ equippedItem.name }}"
+                                        />
+                                    }
+                                    <div>
+                                        <p class="slot-label">{{ slot.label }}</p>
+                                        <small>
+                                            @if (getEquipmentData(slot.key)) {
+                                                <span>Équipé</span>
+                                            } @else {
+                                                <span>Non équipé</span>
+                                            }
+                                        </small>
+                                    </div>
+                                </div>
+
+                                @if (getEquipmentData(slot.key)) {
+                                    <button type="button" class="remove-btn slot-remove-btn" (click)="removeEquipment(slot.key)">
+                                        Retirer
+                                    </button>
+                                }
+                            </div>
+
+                            @if (getEquipmentData(slot.key); as data) {
+                                <div class="slot-body">
+                                    <h4>{{ data.name }}</h4>
+                                    <ul class="slot-stats">
+                                        @for (stat of getEquipmentStatEntries(slot.key); track stat.key) {
+                                            <li>
+                                                <span>{{ stat.icon }} {{ stat.label }}</span>
+                                                <strong>{{ stat.value }}</strong>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            } @else {
+                                <p class="slot-empty">Aucun {{ slot.label.toLowerCase() }} sélectionné.</p>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+    </form>
 </div>

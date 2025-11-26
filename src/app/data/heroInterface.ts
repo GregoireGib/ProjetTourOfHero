@@ -7,5 +7,8 @@ export interface HeroInterface {
     pv: number;
     degats: number;
     arme: string | null;
+    casque: string | null;
+    plastron: string | null;
+    jambiere: string | null;
     imageUrl?: string;
 }
