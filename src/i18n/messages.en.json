@@ -2,8 +2,23 @@
   "app.nav.dashboard": "Dashboard",
   "app.nav.heroes": "Heroes",
   "app.nav.weapons": "Weapons",
+  "app.nav.casques": "Helmets",
+  "app.nav.plastrons": "Chestplates",
+  "app.nav.jambieres": "Greaves",
   "app.switchToEnglish": "Switch to English",
   "app.switchToFrench": "Switch to French",
+  "app.auth.guestHint": "Sign in to manage your heroes.",
+  "app.auth.login": "Sign in",
+  "app.auth.logout": "Sign out",
+  "app.auth.signup": "Create an account",
+
+  "auth.emailLabel": "Email",
+  "auth.emailPlaceholder": "you@example.com",
+  "auth.errors.emailInvalid": "Please enter a valid email.",
+  "auth.passwordLabel": "Password",
+  "auth.passwordPlaceholder": "••••••••",
+  "auth.errors.passwordRequired": "Password is required.",
+  "auth.errors.passwordMin": "Password required (min. 6 characters).",
 
   "dashboard.topHeroesTitle": "Top Heroes",
   "dashboard.skillsSection": "Skills",
@@ -88,5 +103,20 @@
 
   "messages.title": "Messages",
   "messages.clear": "Clear",
-  "messages.empty": "No messages"
+  "messages.empty": "No messages",
+
+  "login.title": "Sign in",
+  "login.subtitle": "Sign in to manage your heroes.",
+  "login.button.loading": "Signing in...",
+  "login.button.submit": "Sign in",
+  "login.registerCta": "Don't have an account yet? {$START_TAG_A}Create one{$CLOSE_TAG_A}",
+  "login.error.default": "Unable to sign in.",
+
+  "register.title": "Create an account",
+  "register.confirmPasswordLabel": "Confirm password",
+  "register.errors.passwordMismatch": "Passwords do not match.",
+  "register.button.loading": "Creating...",
+  "register.button.submit": "Create my account",
+  "register.loginCta": "Already have an account? {$START_TAG_A}Sign in{$CLOSE_TAG_A}",
+  "register.error.default": "Unable to create the account."
 }

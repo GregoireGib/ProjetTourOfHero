@@ -1,33 +1,52 @@
 <div class="auth-card">
-    <h1>Créer un compte</h1>
+    <h1 i18n="@@register.title">Créer un compte</h1>
 
     <form [formGroup]="form" (ngSubmit)="onSubmit()">
         <label>
-            Email
-            <input type="email" formControlName="email" placeholder="you@example.com" />
+            <span i18n="@@auth.emailLabel">Email</span>
+            <input
+                type="email"
+                formControlName="email"
+                placeholder="you@example.com"
+                i18n-placeholder="@@auth.emailPlaceholder"
+            />
         </label>
         @if (form.get('email')?.invalid && form.get('email')?.touched) {
-            <p class="error">Veuillez saisir un email valide.</p>
+            <p class="error" i18n="@@auth.errors.emailInvalid">Veuillez saisir un email valide.</p>
         }
 
         <label>
-            Mot de passe
-            <input type="password" formControlName="password" placeholder="••••••••" />
+            <span i18n="@@auth.passwordLabel">Mot de passe</span>
+            <input
+                type="password"
+                formControlName="password"
+                placeholder="••••••••"
+                i18n-placeholder="@@auth.passwordPlaceholder"
+            />
         </label>
         @if (form.get('password')?.invalid && form.get('password')?.touched) {
-            <p class="error">Mot de passe requis (6 caractères min.).</p>
+            <p class="error" i18n="@@auth.errors.passwordMin">Mot de passe requis (6 caractères min.).</p>
         }
 
         <label>
-            Confirmez le mot de passe
-            <input type="password" formControlName="confirmPassword" placeholder="••••••••" />
+            <span i18n="@@register.confirmPasswordLabel">Confirmez le mot de passe</span>
+            <input
+                type="password"
+                formControlName="confirmPassword"
+                placeholder="••••••••"
+                i18n-placeholder="@@auth.passwordPlaceholder"
+            />
         </label>
         @if (passwordMismatch) {
-            <p class="error">Les mots de passe ne correspondent pas.</p>
+            <p class="error" i18n="@@register.errors.passwordMismatch">Les mots de passe ne correspondent pas.</p>
         }
 
         <button type="submit" [disabled]="form.invalid || loading">
-            {{ loading ? 'Création...' : 'Créer mon compte' }}
+            @if (loading) {
+                <span i18n="@@register.button.loading">Création...</span>
+            } @else {
+                <span i18n="@@register.button.submit">Créer mon compte</span>
+            }
         </button>
 
         @if (errorMessage) {
@@ -35,7 +54,7 @@
         }
     </form>
 
-    <p class="auth-link">
+    <p class="auth-link" i18n="@@register.loginCta">
         Vous avez déjà un compte ?
         <a routerLink="/login">Connectez-vous</a>
     </p>

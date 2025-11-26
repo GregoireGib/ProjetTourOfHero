@@ -15,6 +15,7 @@ export class RegisterComponent {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly defaultErrorMessage = $localize`:@@register.error.default:Erreur lors de la création du compte`;
 
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -52,7 +53,7 @@ export class RegisterComponent {
       await this.router.navigate(['/dashboard']);
     } catch (error: any) {
       console.error('Register error', error);
-      this.errorMessage = error?.message ?? 'Erreur lors de la création du compte';
+      this.errorMessage = error?.message ?? this.defaultErrorMessage;
     } finally {
       this.loading = false;
     }

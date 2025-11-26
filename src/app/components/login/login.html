@@ -1,25 +1,40 @@
 <div class="login-card">
-    <h1>Connexion</h1>
+    <h1 i18n="@@login.title">Connexion</h1>
+    <p class="login-subtitle" i18n="@@login.subtitle">Connectez-vous pour gérer vos héros.</p>
 
     <form [formGroup]="form" (ngSubmit)="onSubmit()">
         <label>
-            Email
-            <input type="email" formControlName="email" placeholder="you@example.com" />
+            <span i18n="@@auth.emailLabel">Email</span>
+            <input
+                type="email"
+                formControlName="email"
+                placeholder="you@example.com"
+                i18n-placeholder="@@auth.emailPlaceholder"
+            />
         </label>
         @if (form.get('email')?.invalid && form.get('email')?.touched) {
-            <p class="error">Veuillez saisir un email valide.</p>
+            <p class="error" i18n="@@auth.errors.emailInvalid">Veuillez saisir un email valide.</p>
         }
 
         <label>
-            Mot de passe
-            <input type="password" formControlName="password" placeholder="••••••••" />
+            <span i18n="@@auth.passwordLabel">Mot de passe</span>
+            <input
+                type="password"
+                formControlName="password"
+                placeholder="••••••••"
+                i18n-placeholder="@@auth.passwordPlaceholder"
+            />
         </label>
         @if (form.get('password')?.invalid && form.get('password')?.touched) {
-            <p class="error">Mot de passe requis.</p>
+            <p class="error" i18n="@@auth.errors.passwordRequired">Mot de passe requis.</p>
         }
 
         <button type="submit" [disabled]="form.invalid || loading">
-            {{ loading ? 'Connexion...' : 'Se connecter' }}
+            @if (loading) {
+                <span i18n="@@login.button.loading">Connexion...</span>
+            } @else {
+                <span i18n="@@login.button.submit">Se connecter</span>
+            }
         </button>
 
         @if (errorMessage) {
@@ -27,7 +42,7 @@
         }
     </form>
 
-    <p class="auth-link">
+    <p class="auth-link" i18n="@@login.registerCta">
         Pas encore de compte ?
         <a routerLink="/register">Créez-en un</a>
     </p>
