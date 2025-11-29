@@ -85,25 +85,52 @@ export class HeroDetail implements OnInit, OnDestroy {
     equipmentSortColumn: EquipmentSortColumn = 'name';
     equipmentSortDirection: EquipmentSortDirection = 'desc';
     readonly equipmentTabs: Array<{ key: EquipmentCategory; label: string; icon: string }> = [
-        { key: 'armes', label: 'Armes', icon: '⚔️' },
-        { key: 'casques', label: 'Casques', icon: '🛡️' },
-        { key: 'plastrons', label: 'Plastrons', icon: '🧥' },
-        { key: 'jambieres', label: 'Jambières', icon: '🥾' }
+        { key: 'armes', label: $localize`:@@equipment.category.weapons:Armes`, icon: '⚔️' },
+        { key: 'casques', label: $localize`:@@equipment.category.helmets:Casques`, icon: '🛡️' },
+        { key: 'plastrons', label: $localize`:@@equipment.category.chestplates:Plastrons`, icon: '🧥' },
+        { key: 'jambieres', label: $localize`:@@equipment.category.greaves:Jambières`, icon: '🥾' }
     ];
 
     readonly statDefinitions: Array<{ key: StatKey; label: string; icon: string }> = [
-        { key: 'attaque', label: 'Attaque', icon: '⚔️' },
-        { key: 'esquive', label: 'Esquive', icon: '🛡️' },
-        { key: 'pv', label: 'PV', icon: '❤️' },
-        { key: 'degats', label: 'Dégâts', icon: '💥' }
+        { key: 'attaque', label: $localize`:@@heroDetail.stats.attack:Attaque`, icon: '⚔️' },
+        { key: 'esquive', label: $localize`:@@heroDetail.stats.dodge:Esquive`, icon: '🛡️' },
+        { key: 'pv', label: $localize`:@@heroDetail.stats.hp:PV`, icon: '❤️' },
+        { key: 'degats', label: $localize`:@@heroDetail.stats.damage:Dégâts`, icon: '💥' }
     ];
 
-    readonly equipmentSlots: Array<{ key: EquipmentSlotKey; label: string; icon: string }> = [
-        { key: 'arme', label: 'Arme', icon: '⚔️' },
-        { key: 'casque', label: 'Casque', icon: '🛡️' },
-        { key: 'plastron', label: 'Plastron', icon: '🧥' },
-        { key: 'jambiere', label: 'Jambière', icon: '🥾' }
+    readonly equipmentSlots: Array<{ key: EquipmentSlotKey; label: string; icon: string; emptyMessage: string }> = [
+        {
+            key: 'arme',
+            label: $localize`:@@equipment.slot.weapon:Arme`,
+            icon: '⚔️',
+            emptyMessage: $localize`:@@heroDetail.slotEmpty.weapon:Aucune arme sélectionnée.`
+        },
+        {
+            key: 'casque',
+            label: $localize`:@@equipment.slot.helmet:Casque`,
+            icon: '🛡️',
+            emptyMessage: $localize`:@@heroDetail.slotEmpty.helmet:Aucun casque sélectionné.`
+        },
+        {
+            key: 'plastron',
+            label: $localize`:@@equipment.slot.chestplate:Plastron`,
+            icon: '🧥',
+            emptyMessage: $localize`:@@heroDetail.slotEmpty.chestplate:Aucun plastron sélectionné.`
+        },
+        {
+            key: 'jambiere',
+            label: $localize`:@@equipment.slot.greaves:Jambière`,
+            icon: '🥾',
+            emptyMessage: $localize`:@@heroDetail.slotEmpty.greaves:Aucune jambière sélectionnée.`
+        }
     ];
+
+    private readonly equipmentEmptyMessages: Record<EquipmentCategory, string> = {
+        armes: $localize`:@@heroDetail.emptyState.weapons:Aucune arme disponible.`,
+        casques: $localize`:@@heroDetail.emptyState.helmets:Aucun casque disponible.`,
+        plastrons: $localize`:@@heroDetail.emptyState.chestplates:Aucun plastron disponible.`,
+        jambieres: $localize`:@@heroDetail.emptyState.greaves:Aucune jambière disponible.`
+    };
 
     private readonly equipmentDetailRoutes: Record<EquipmentCategory, string> = {
         armes: '/arme-detail',
@@ -133,17 +160,9 @@ export class HeroDetail implements OnInit, OnDestroy {
         jambieres: '/jambieres/1.jpeg'
     };
 
-    private readonly equipmentEmptyMessages: Record<EquipmentCategory, string> = {
-        armes: 'Aucune arme disponible.',
-        casques: 'Aucun casque disponible.',
-        plastrons: 'Aucun plastron disponible.',
-        jambieres: 'Aucune jambière disponible.'
-    };
-
-
     previewUrl = '/heros/1.jpg';
     private objectUrl?: string;
-    selectedFile?: File;
+    private selectedFile?: File;
     uploading = false;
     isDragInProgress = false;
     isDropZoneActive = false;
@@ -471,7 +490,8 @@ export class HeroDetail implements OnInit, OnDestroy {
         this.heroForm.patchValue({ [slot]: payload.item.id });
         this.setEquipmentData(slot, payload.item);
         this.heroForm.updateValueAndValidity();
-        this.messageService.add(`${payload.item.name} équipé dans ${this.getSlotLabel(slot)}.`);
+        const slotLabel = this.getSlotLabel(slot);
+        this.messageService.add($localize`:@@heroDetail.toast.equipped:${payload.item.name} équipé dans ${slotLabel}.`);
     }
 
     get totalEffectiveStats(): Record<StatKey, number> {
@@ -520,7 +540,8 @@ export class HeroDetail implements OnInit, OnDestroy {
     removeEquipment(slot: EquipmentSlotKey): void {
         this.heroForm.patchValue({ [slot]: '' });
         this.setEquipmentData(slot, undefined);
-        this.messageService.add(`Équipement ${this.getSlotLabel(slot)} retiré.`);
+        const slotLabel = this.getSlotLabel(slot);
+        this.messageService.add($localize`:@@heroDetail.toast.removed:Équipement ${slotLabel} retiré.`);
         this.heroForm.updateValueAndValidity();
     }
 

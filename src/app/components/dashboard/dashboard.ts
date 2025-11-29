@@ -34,11 +34,36 @@ type DashboardHero = HeroInterface & {
 })
 export class Dashboard implements OnInit {
     heroes: DashboardHero[] = [];
-    readonly equipmentSlots: Array<{ key: EquipmentSlotKey; label: string; fallback: string }> = [
-        { key: 'arme', label: 'Arme', fallback: '/armes/epee.jpeg' },
-        { key: 'casque', label: 'Casque', fallback: '/casques/1.jpeg' },
-        { key: 'plastron', label: 'Plastron', fallback: '/plastrons/1.jpeg' },
-        { key: 'jambiere', label: 'Jambière', fallback: '/jambieres/1.jpeg' }
+    readonly equipmentSlots: Array<{
+        key: EquipmentSlotKey;
+        label: string;
+        fallback: string;
+        emptyLabel: string;
+    }> = [
+        {
+            key: 'arme',
+            label: $localize`:@@equipment.slot.weapon:Arme`,
+            fallback: '/armes/epee.jpeg',
+            emptyLabel: $localize`:@@equipment.slot.notEquipped:Non équipé`
+        },
+        {
+            key: 'casque',
+            label: $localize`:@@equipment.slot.helmet:Casque`,
+            fallback: '/casques/1.jpeg',
+            emptyLabel: $localize`:@@equipment.slot.notEquipped:Non équipé`
+        },
+        {
+            key: 'plastron',
+            label: $localize`:@@equipment.slot.chestplate:Plastron`,
+            fallback: '/plastrons/1.jpeg',
+            emptyLabel: $localize`:@@equipment.slot.notEquipped:Non équipé`
+        },
+        {
+            key: 'jambiere',
+            label: $localize`:@@equipment.slot.greaves:Jambière`,
+            fallback: '/jambieres/1.jpeg',
+            emptyLabel: $localize`:@@equipment.slot.notEquipped:Non équipé`
+        }
     ];
 
     private readonly slotPropMap: Record<EquipmentSlotKey, keyof DashboardHero> = {
@@ -127,7 +152,13 @@ export class Dashboard implements OnInit {
         return 'zero';
     }
 
-    getEquipmentDisplay(hero: DashboardHero): Array<{ key: EquipmentSlotKey; label: string; fallback: string; data?: AnyEquipment }> {
+    getEquipmentDisplay(hero: DashboardHero): Array<{
+        key: EquipmentSlotKey;
+        label: string;
+        fallback: string;
+        emptyLabel: string;
+        data?: AnyEquipment;
+    }> {
         return this.equipmentSlots.map((slot) => ({
             ...slot,
             data: this.getEquipmentData(hero, slot.key)

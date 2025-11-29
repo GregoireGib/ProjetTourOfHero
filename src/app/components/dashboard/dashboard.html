@@ -1,8 +1,14 @@
 <div class="heroes-container">
 <h2 i18n="@@dashboard.topHeroesTitle">Meilleurs héros</h2>
-<div class="heroes-grid">
-    @for (hero of heroes; track hero.id) {
-        <div class="hero-card" routerLink="/detail/{{ hero.id }}">
+@if (!heroes.length) {
+    <div class="empty-state" i18n="@@dashboard.emptyState.noHeroes">
+        <strong>Pas encore de héros</strong>
+        Commencez par en créer un pour voir ce tableau prendre vie.
+    </div>
+} @else {
+    <div class="heroes-grid">
+        @for (hero of heroes; track hero.id) {
+            <div class="hero-card" routerLink="/detail/{{ hero.id }}">
             <div class="hero-image">
                 <img [src]="hero.imageUrl || '/heros/1.jpg'" [alt]="hero.name" />
             </div>
@@ -81,7 +87,7 @@
                 </div>
 
                 <div class="equipment-showcase">
-                    <h4>Équipements</h4>
+                    <h4 i18n="@@dashboard.equipmentSectionTitle">Équipements</h4>
                     <div class="equipment-grid">
                         @for (slot of getEquipmentDisplay(hero); track slot.key) {
                             <div class="equipment-badge" [class.has-item]="slot.data">
@@ -94,13 +100,14 @@
                                     />
                                 </div>
 
-                                <strong class="equipment-name">{{ slot.data?.name || 'Non équipé' }}</strong>
+                                <strong class="equipment-name">{{ slot.data?.name || slot.emptyLabel }}</strong>
                             </div>
                         }
                     </div>
                 </div>
             </div>
-        </div>
-    }
-</div>
+            </div>
+        }
+    </div>
+}
 </div>

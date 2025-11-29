@@ -21,21 +21,21 @@
         </select>
 
         <select (change)="onSelectCasque($event)">
-            <option value="">Tous les casques</option>
+            <option value="" i18n="@@heroes.filterAllHelmets">Tous les casques</option>
             @for (casque of availableCasques; track casque.id) {
                 <option [value]="casque.id">{{ casque.name }}</option>
             }
         </select>
 
         <select (change)="onSelectPlastron($event)">
-            <option value="">Tous les plastrons</option>
+            <option value="" i18n="@@heroes.filterAllChestplates">Tous les plastrons</option>
             @for (plastron of availablePlastrons; track plastron.id) {
                 <option [value]="plastron.id">{{ plastron.name }}</option>
             }
         </select>
 
         <select (change)="onSelectJambiere($event)">
-            <option value="">Toutes les jambières</option>
+            <option value="" i18n="@@heroes.filterAllGreaves">Toutes les jambières</option>
             @for (jambiere of availableJambieres; track jambiere.id) {
                 <option [value]="jambiere.id">{{ jambiere.name }}</option>
             }
@@ -96,8 +96,9 @@
             </thead>
 
             <tbody>
-                @for (hero of sortedHeroes; track hero.id) {
-                    <tr>
+                @if (sortedHeroes.length) {
+                    @for (hero of sortedHeroes; track hero.id) {
+                        <tr>
                         <td>
                             <img
                                 [src]="hero.imageUrl || '/heros/1.jpg'"
@@ -138,12 +139,23 @@
                                             class="equipment-img"
                                         />
                                         <div class="equipment-text">
-                                            <span>Non équipé</span>
+                                            <span>{{ slot.emptyLabel }}</span>
                                         </div>
                                     </div>
                                 }
                             </td>
                         }
+                        </tr>
+                    }
+                } @else {
+                    <tr>
+                        <td
+                            class="empty-table"
+                            [attr.colspan]="6 + equipmentSlots.length"
+                            i18n="@@heroes.table.empty"
+                        >
+                            Aucun héros ne correspond à votre recherche.
+                        </td>
                     </tr>
                 }
             </tbody>

@@ -1,1 +1,29 @@
 /* You can add global styles to this file, and also import other style files */
+
+.empty-state {
+	border: 1px dashed rgba(15, 23, 42, 0.25);
+	border-radius: 1rem;
+	padding: 2rem;
+	text-align: center;
+	background: rgba(148, 163, 184, 0.15);
+	color: #475569;
+	font-weight: 600;
+	font-size: 1rem;
+}
+
+.empty-state strong {
+	display: block;
+	font-size: 1.1rem;
+	margin-bottom: 0.25rem;
+	color: #0f172a;
+}
+
+.empty-table {
+	text-align: center;
+	padding: 1.5rem 0;
+	font-style: italic;
+	color: #64748b;
+	background: rgba(226, 232, 240, 0.6);
+	border-radius: 0.75rem;
+	font-weight: 500;
+}

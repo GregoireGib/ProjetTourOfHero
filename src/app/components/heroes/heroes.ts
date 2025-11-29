@@ -64,11 +64,36 @@ export class Heroes implements OnInit {
     availablePlastrons: PlastronInterface[] = [];
     availableJambieres: JambiereInterface[] = [];
 
-    readonly equipmentSlots: Array<{ key: EquipmentSlotKey; label: string; fallback: string }> = [
-        { key: 'arme', label: 'Arme', fallback: '/armes/epee.jpeg' },
-        { key: 'casque', label: 'Casque', fallback: '/casques/1.jpeg' },
-        { key: 'plastron', label: 'Plastron', fallback: '/plastrons/1.jpeg' },
-        { key: 'jambiere', label: 'Jambière', fallback: '/jambieres/1.jpeg' },
+    readonly equipmentSlots: Array<{
+        key: EquipmentSlotKey;
+        label: string;
+        fallback: string;
+        emptyLabel: string;
+    }> = [
+        {
+            key: 'arme',
+            label: $localize`:@@equipment.slot.weapon:Arme`,
+            fallback: '/armes/epee.jpeg',
+            emptyLabel: $localize`:@@equipment.slot.notEquipped:Non équipé`
+        },
+        {
+            key: 'casque',
+            label: $localize`:@@equipment.slot.helmet:Casque`,
+            fallback: '/casques/1.jpeg',
+            emptyLabel: $localize`:@@equipment.slot.notEquipped:Non équipé`
+        },
+        {
+            key: 'plastron',
+            label: $localize`:@@equipment.slot.chestplate:Plastron`,
+            fallback: '/plastrons/1.jpeg',
+            emptyLabel: $localize`:@@equipment.slot.notEquipped:Non équipé`
+        },
+        {
+            key: 'jambiere',
+            label: $localize`:@@equipment.slot.greaves:Jambière`,
+            fallback: '/jambieres/1.jpeg',
+            emptyLabel: $localize`:@@equipment.slot.notEquipped:Non équipé`
+        },
     ];
 
     private readonly slotPropMap: Record<EquipmentSlotKey, keyof HeroWithEquipment> = {
@@ -277,6 +302,7 @@ export class Heroes implements OnInit {
         key: EquipmentSlotKey;
         label: string;
         fallback: string;
+        emptyLabel: string;
         data?: ArmeInterface | CasqueInterface | PlastronInterface | JambiereInterface | null;
     }> {
         return this.equipmentSlots.map((slot) => ({

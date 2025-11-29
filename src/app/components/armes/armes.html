@@ -64,8 +64,9 @@
             </thead>
 
             <tbody>
-                @for (arme of sortedArmes; track arme.id) {
-                    <tr>
+                @if (sortedArmes.length) {
+                    @for (arme of sortedArmes; track arme.id) {
+                        <tr>
                         <td>
                             <img
                                 [src]="arme.imageUrl || '/armes/epee.jpeg'"
@@ -82,6 +83,13 @@
                         <td>{{ arme.esquive }}</td>
                         <td>{{ arme.pv }}</td>
                         <td>{{ arme.degats }}</td>
+                        </tr>
+                    }
+                } @else {
+                    <tr>
+                        <td class="empty-table" colspan="6" i18n="@@weapons.table.empty">
+                            Aucune arme à afficher pour le moment.
+                        </td>
                     </tr>
                 }
             </tbody>

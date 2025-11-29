@@ -76,9 +76,13 @@
                 [class.drop-active]="isDropZoneActive"
             >
                 <div class="image-preview large">
-                    <img [src]="previewUrl || '/heros/1.jpg'" alt="Héro" />
+                    <img
+                        [src]="previewUrl || '/heros/1.jpg'"
+                        alt="Illustration du héros"
+                        i18n-alt="@@heroDetail.heroImageAlt"
+                    />
                 </div>
-                <div class="drop-hint" *ngIf="isDragInProgress">
+                <div class="drop-hint" *ngIf="isDragInProgress" i18n="@@heroDetail.dropHint">
                     Déposez l'équipement sur le héros pour l'équiper.
                 </div>
                 @if (uploading) {
@@ -93,7 +97,12 @@
                     </div>
                 </div>
 
-                <nav class="equipment-tabs" role="tablist" aria-label="Sélection équipement">
+                <nav
+                    class="equipment-tabs"
+                    role="tablist"
+                    aria-label="Sélection équipement"
+                    i18n-aria-label="@@heroDetail.tabsAriaLabel"
+                >
                     @for (tab of equipmentTabs; track tab.key) {
                         <button
                             type="button"
@@ -210,8 +219,10 @@
 
         <div class="hero-lower-row">
             <div class="stats-summary-panel">
-                <h3>Totaux combinés</h3>
-                <p class="summary-hint">Base du héros + équipements actuellement équipés.</p>
+                <h3 i18n="@@heroDetail.statsSummaryTitle">Totaux combinés</h3>
+                <p class="summary-hint" i18n="@@heroDetail.statsSummaryDescription">
+                    Base du héros + équipements actuellement équipés.
+                </p>
                 <div class="stats-summary-grid">
                     @for (stat of totalEffectiveStatsEntries; track stat.key) {
                         <div class="stats-summary-item">
@@ -249,7 +260,7 @@
 
             <div class="equipment-overview-panel">
                 <div class="equipment-overview-header">
-                    <h3>Équipement actuel</h3>
+                    <h3 i18n="@@heroDetail.equipmentOverviewTitle">Équipement actuel</h3>
                 </div>
                 <div class="equipment-slots-grid">
                     @for (slot of equipmentSlots; track slot.key) {
@@ -267,16 +278,21 @@
                                         <p class="slot-label">{{ slot.label }}</p>
                                         <small>
                                             @if (getEquipmentData(slot.key)) {
-                                                <span>Équipé</span>
+                                                <span i18n="@@heroDetail.slotStatusEquipped">Équipé</span>
                                             } @else {
-                                                <span>Non équipé</span>
+                                                <span i18n="@@heroDetail.slotStatusEmpty">Non équipé</span>
                                             }
                                         </small>
                                     </div>
                                 </div>
 
                                 @if (getEquipmentData(slot.key)) {
-                                    <button type="button" class="remove-btn slot-remove-btn" (click)="removeEquipment(slot.key)">
+                                    <button
+                                        type="button"
+                                        class="remove-btn slot-remove-btn"
+                                        (click)="removeEquipment(slot.key)"
+                                        i18n="@@heroDetail.removeSlotButton"
+                                    >
                                         Retirer
                                     </button>
                                 }
@@ -295,7 +311,7 @@
                                     </ul>
                                 </div>
                             } @else {
-                                <p class="slot-empty">Aucun {{ slot.label.toLowerCase() }} sélectionné.</p>
+                                <p class="slot-empty">{{ slot.emptyMessage }}</p>
                             }
                         </div>
                     }

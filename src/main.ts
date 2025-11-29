@@ -3,7 +3,6 @@ import localeEn from '@angular/common/locales/en';
 import localeFr from '@angular/common/locales/fr';
 import { LOCALE_ID, ɵsetLocaleId as setLocaleId } from '@angular/core';
 import { loadTranslations } from '@angular/localize';
-import '@angular/localize/init';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { getApp, getApps } from '@angular/fire/app';
 import { appConfig } from './app/app.config';
