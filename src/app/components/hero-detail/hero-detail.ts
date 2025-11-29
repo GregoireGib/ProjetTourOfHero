@@ -23,6 +23,7 @@ import { CasqueService } from '../../services/casque-service';
 import { PlastronService } from '../../services/plastron-service';
 import { JambiereService } from '../../services/jambiere-service';
 import { StorageService } from '../../services/storage.service';
+import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 
 type EquipmentCategory = 'armes' | 'casques' | 'plastrons' | 'jambieres';
 type EquipmentSortColumn = 'name' | 'attaque' | 'esquive' | 'pv' | 'degats' | '';
@@ -40,6 +41,11 @@ type EquipmentRow = {
     imageUrl?: string;
 };
 
+type DraggedEquipment = {
+    item: EquipmentRow;
+    category: EquipmentCategory;
+};
+
 
 @Component({
     selector: 'app-hero-detail',
@@ -47,7 +53,8 @@ type EquipmentRow = {
     imports: [
         CommonModule,
         RouterLink,
-        ReactiveFormsModule
+        ReactiveFormsModule,
+        DragDropModule
     ],
     templateUrl: './hero-detail.html',
     styleUrl: './hero-detail.css'
@@ -112,6 +119,13 @@ export class HeroDetail implements OnInit, OnDestroy {
         jambiere: 'jambieres'
     };
 
+    private readonly categoryToSlotMap: Record<EquipmentCategory, EquipmentSlotKey> = {
+        armes: 'arme',
+        casques: 'casque',
+        plastrons: 'plastron',
+        jambieres: 'jambiere'
+    };
+
     private readonly equipmentFallbackImages: Record<EquipmentCategory, string> = {
         armes: '/armes/epee.jpeg',
         casques: '/casques/1.jpeg',
@@ -131,6 +145,8 @@ export class HeroDetail implements OnInit, OnDestroy {
     private objectUrl?: string;
     selectedFile?: File;
     uploading = false;
+    isDragInProgress = false;
+    isDropZoneActive = false;
 
     heroForm!: FormGroup;
     private destroy$ = new Subject<void>();
@@ -386,12 +402,12 @@ export class HeroDetail implements OnInit, OnDestroy {
         return this.equipmentEmptyMessages[this.equipmentTab];
     }
 
-    get totalEffectiveStats(): Record<StatKey, number> {
-        const stats: Record<StatKey, number> = {
-            attaque: Number(this.heroForm.get('attaque')?.value ?? 0),
-            esquive: Number(this.heroForm.get('esquive')?.value ?? 0),
-            pv: Number(this.heroForm.get('pv')?.value ?? 0),
-            degats: Number(this.heroForm.get('degats')?.value ?? 0)
+    private getEquipmentBonusTotals(): Record<StatKey, number> {
+        const totals: Record<StatKey, number> = {
+            attaque: 0,
+            esquive: 0,
+            pv: 0,
+            degats: 0
         };
 
         const equipments: Array<EquipmentRow | undefined> = [
@@ -405,13 +421,75 @@ export class HeroDetail implements OnInit, OnDestroy {
             if (!item) {
                 return;
             }
-            stats.attaque += item.attaque ?? 0;
-            stats.esquive += item.esquive ?? 0;
-            stats.pv += item.pv ?? 0;
-            stats.degats += item.degats ?? 0;
+            totals.attaque += Number(item.attaque ?? 0);
+            totals.esquive += Number(item.esquive ?? 0);
+            totals.pv += Number(item.pv ?? 0);
+            totals.degats += Number(item.degats ?? 0);
         });
 
-        return stats;
+        return totals;
+    }
+
+    onEquipmentDragStarted(): void {
+        this.isDragInProgress = true;
+    }
+
+    onEquipmentDragEnded(): void {
+        this.isDragInProgress = false;
+        this.isDropZoneActive = false;
+    }
+
+    onEquipmentDragEntered(): void {
+        this.isDropZoneActive = true;
+    }
+
+    onEquipmentDragExited(): void {
+        this.isDropZoneActive = false;
+    }
+
+    onEquipmentDropped(event: CdkDragDrop<null>): void {
+        this.isDragInProgress = false;
+        this.isDropZoneActive = false;
+        const payload = event.item.data as DraggedEquipment | undefined;
+        if (!payload) {
+            return;
+        }
+
+        this.equipDraggedItem(payload);
+    }
+
+    private equipDraggedItem(payload: DraggedEquipment): void {
+        if (!this.heroForm) {
+            return;
+        }
+
+        const slot = this.categoryToSlotMap[payload.category];
+        if (!slot) {
+            return;
+        }
+
+        this.heroForm.patchValue({ [slot]: payload.item.id });
+        this.setEquipmentData(slot, payload.item);
+        this.heroForm.updateValueAndValidity();
+        this.messageService.add(`${payload.item.name} équipé dans ${this.getSlotLabel(slot)}.`);
+    }
+
+    get totalEffectiveStats(): Record<StatKey, number> {
+        const baseStats: Record<StatKey, number> = {
+            attaque: Number(this.heroForm.get('attaque')?.value ?? 0),
+            esquive: Number(this.heroForm.get('esquive')?.value ?? 0),
+            pv: Number(this.heroForm.get('pv')?.value ?? 0),
+            degats: Number(this.heroForm.get('degats')?.value ?? 0)
+        };
+
+        const equipmentTotals = this.getEquipmentBonusTotals();
+
+        return {
+            attaque: baseStats.attaque + equipmentTotals.attaque,
+            esquive: baseStats.esquive + equipmentTotals.esquive,
+            pv: baseStats.pv + equipmentTotals.pv,
+            degats: baseStats.degats + equipmentTotals.degats
+        };
     }
 
     get totalEffectiveStatsEntries(): Array<{ key: StatKey; label: string; icon: string; value: number }> {
@@ -479,20 +557,17 @@ export class HeroDetail implements OnInit, OnDestroy {
             const pv = Number(group.get('pv')?.value ?? 0);
             const degats = Number(group.get('degats')?.value ?? 0);
 
-            // Si pas d’arme équipée
-            if (!this.armeData) return null;
+            const equipmentTotals = this.getEquipmentBonusTotals();
 
-            const arme = this.armeData;
-            const newAttaque = attaque + (arme.attaque ?? 0);
-            const newEsquive = esquive + (arme.esquive ?? 0);
-            const newPv = pv + (arme.pv ?? 0);
-            const newDegats = degats + (arme.degats ?? 0);
+            const combinedValues: Record<StatKey, number> = {
+                attaque: attaque + equipmentTotals.attaque,
+                esquive: esquive + equipmentTotals.esquive,
+                pv: pv + equipmentTotals.pv,
+                degats: degats + equipmentTotals.degats
+            };
 
-            if (newAttaque < 1 || newEsquive < 1 || newPv < 1 || newDegats < 1) {
-                return { minCarac: true };
-            }
-
-            return null;
+            const isAnyStatBelowMinimum = Object.values(combinedValues).some((value) => value < 1);
+            return isAnyStatBelowMinimum ? { minCarac: true } : null;
         };
     }
 

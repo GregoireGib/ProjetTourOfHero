@@ -16,7 +16,28 @@
         <select (change)="onSelectArme($event)">
             <option value="" i18n="@@heroes.filterAllWeapons">Toutes les armes</option>
             @for (arme of availableArmes; track arme.id) {
-                <option [value]="arme.name">{{ arme.name }}</option>
+                <option [value]="arme.id">{{ arme.name }}</option>
+            }
+        </select>
+
+        <select (change)="onSelectCasque($event)">
+            <option value="">Tous les casques</option>
+            @for (casque of availableCasques; track casque.id) {
+                <option [value]="casque.id">{{ casque.name }}</option>
+            }
+        </select>
+
+        <select (change)="onSelectPlastron($event)">
+            <option value="">Tous les plastrons</option>
+            @for (plastron of availablePlastrons; track plastron.id) {
+                <option [value]="plastron.id">{{ plastron.name }}</option>
+            }
+        </select>
+
+        <select (change)="onSelectJambiere($event)">
+            <option value="">Toutes les jambières</option>
+            @for (jambiere of availableJambieres; track jambiere.id) {
+                <option [value]="jambiere.id">{{ jambiere.name }}</option>
             }
         </select>
     </div>
@@ -68,7 +89,9 @@
                     </div>
                 </th>
 
-                <th i18n="@@heroes.table.header.equippedWeapon">Arme équipée</th>
+                @for (slot of equipmentSlots; track slot.key) {
+                    <th>{{ slot.label }}</th>
+                }
             </tr>
             </thead>
 
@@ -91,20 +114,36 @@
                         <td>{{ getTotalStat(hero, 'esquive') }}</td>
                         <td>{{ getTotalStat(hero, 'pv') }}</td>
                         <td>{{ getTotalStat(hero, 'degats') }}</td>
-                        <td>
-                            @if (hero.armeData) {
-                                <div class="weapon-cell">
-                                    <img
-                                        [src]="hero.armeData.imageUrl || '/armes/epee.jpeg'"
-                                        alt="{{ hero.armeData.name }}"
-                                        class="weapon-img"
-                                    />
-                                    <span>{{ hero.armeData.name }}</span>
-                                </div>
-                            } @else {
-                                <span class="no-weapon" i18n="@@heroes.table.noWeapon">Aucune arme</span>
-                            }
-                        </td>
+                        @for (slot of getEquipmentDisplay(hero); track slot.key) {
+                            <td>
+                                @if (slot.data && slot.data.id) {
+                                    <a
+                                        class="equipment-entry has-item"
+                                        [routerLink]="getEquipmentLink(slot.key, slot.data.id)"
+                                    >
+                                        <img
+                                            [src]="slot.data.imageUrl || slot.fallback"
+                                            [alt]="slot.data.name"
+                                            class="equipment-img"
+                                        />
+                                        <div class="equipment-text">
+                                            <span>{{ slot.data.name }}</span>
+                                        </div>
+                                    </a>
+                                } @else {
+                                    <div class="equipment-entry">
+                                        <img
+                                            src="/icon-vide.png"
+                                            [alt]="slot.label"
+                                            class="equipment-img"
+                                        />
+                                        <div class="equipment-text">
+                                            <span>Non équipé</span>
+                                        </div>
+                                    </div>
+                                }
+                            </td>
+                        }
                     </tr>
                 }
             </tbody>

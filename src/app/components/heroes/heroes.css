@@ -153,6 +153,54 @@ th.sortable::after {
     font-style: italic;
 }
 
+.equipment-entry {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem;
+    border: 1px dashed #cbd5f5;
+    border-radius: 10px;
+    background: #f8fafc;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+    text-decoration: none;
+    color: inherit;
+    min-width: 120px;
+}
+
+.equipment-entry.has-item {
+    border-style: solid;
+    border-color: #1976d2;
+    background: #eef4ff;
+}
+
+.equipment-img {
+    width: 52px;
+    height: 52px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 2px solid rgba(25, 118, 210, 0.25);
+    background: #fff;
+}
+
+.equipment-entry.has-item .equipment-img {
+    border-color: #1976d2;
+}
+
+.equipment-text {
+    font-weight: 600;
+    color: #0f172a;
+    text-align: center;
+    font-size: 0.9rem;
+}
+}
+
+.equipment-text span {
+    font-weight: 600;
+    color: #0f172a;
+    font-size: 0.95rem;
+}
+
 /* --- Tri --- */
 .sortable {
     cursor: pointer;

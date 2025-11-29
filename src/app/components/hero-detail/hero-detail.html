@@ -63,9 +63,23 @@
                 </div>
             </div>
 
-            <div class="hero-image-panel">
+            <div
+                class="hero-image-panel"
+                cdkDropList
+                id="heroDropZone"
+                [cdkDropListData]="null"
+                [cdkDropListConnectedTo]="['equipmentListZone']"
+                (cdkDropListDropped)="onEquipmentDropped($event)"
+                (cdkDropListEntered)="onEquipmentDragEntered()"
+                (cdkDropListExited)="onEquipmentDragExited()"
+                [class.drag-ready]="isDragInProgress"
+                [class.drop-active]="isDropZoneActive"
+            >
                 <div class="image-preview large">
                     <img [src]="previewUrl || '/heros/1.jpg'" alt="Héro" />
+                </div>
+                <div class="drop-hint" *ngIf="isDragInProgress">
+                    Déposez l'équipement sur le héros pour l'équiper.
                 </div>
                 @if (uploading) {
                     <p class="uploading" i18n="@@heroDetail.uploading">Téléversement de l'image...</p>
@@ -138,10 +152,22 @@
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody
+                                cdkDropList
+                                id="equipmentListZone"
+                                [cdkDropListConnectedTo]="['heroDropZone']"
+                                cdkDropListSortingDisabled="true"
+                                cdkDropListAutoScrollDisabled="true"
+                            >
                                 @if (sortedEquipment.length) {
                                     @for (item of sortedEquipment; track item.id) {
-                                        <tr>
+                                        <tr
+                                            cdkDrag
+                                            [cdkDragData]="{ item, category: equipmentTab }"
+                                            (cdkDragStarted)="onEquipmentDragStarted()"
+                                            (cdkDragEnded)="onEquipmentDragEnded()"
+                                            cdkDragPreviewClass="equipment-drag-preview"
+                                        >
                                             <td>
                                                 <img
                                                     [src]="getEquipmentImage(item)"
@@ -158,6 +184,14 @@
                                             <td>{{ item.esquive }}</td>
                                             <td>{{ item.pv }}</td>
                                             <td>{{ item.degats }}</td>
+                                            <ng-template cdkDragPreview>
+                                                <div class="equipment-drag-preview-content">
+                                                    <img
+                                                        [src]="getEquipmentImage(item)"
+                                                        alt="{{ item.name }}"
+                                                    />
+                                                </div>
+                                            </ng-template>
                                         </tr>
                                     }
                                 } @else {
@@ -199,7 +233,7 @@
 
                     @if (heroForm.hasError('minCarac')) {
                         <div class="error total-error" i18n="@@heroDetail.weaponTooWeak">
-                            L’équipement de cette arme rendrait une caractéristique inférieure à 1.
+                            L’un des équipements sélectionnés rendrait une caractéristique inférieure à 1.
                         </div>
                     }
                 </div>

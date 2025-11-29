@@ -21,15 +21,11 @@
                                 <span class="emoji">⚔️</span>
                                 <span class="hero-value">{{ hero.attaque }}</span>
 
-                                @if (hero.armeData) {
-                                    <span class="weapon-mod"
-                                          [ngClass]="{
-                                           'positive': hero.armeData.attaque > 0,
-                                           'negative': hero.armeData.attaque < 0,
-                                            'zero': hero.armeData.attaque === 0
-                                            }">
-                                            ({{ hero.armeData.attaque > 0 ? '+' + hero.armeData.attaque : hero.armeData.attaque }})
-                                        </span>
+                                @if (hasAnyEquipment(hero)) {
+                                    @let attaqueBonus = getStatBonus(hero, 'attaque');
+                                    <span class="weapon-mod" [ngClass]="getBonusClassFromValue(attaqueBonus)">
+                                        ({{ formatBonus(attaqueBonus) }})
+                                    </span>
                                 }
                             </div>
                         </div>
@@ -41,15 +37,11 @@
                                 <span class="emoji">🛡️</span>
                                 <span class="hero-value">{{ hero.esquive }}</span>
 
-                                @if (hero.armeData) {
-                                    <span class="weapon-mod"
-                                          [ngClass]="{
-                                            'positive': hero.armeData.esquive > 0,
-                                            'negative': hero.armeData.esquive < 0,
-                                            'zero': hero.armeData.esquive === 0
-                                            }">
-                                            ({{ hero.armeData.esquive > 0 ? '+' + hero.armeData.esquive : hero.armeData.esquive }})
-                                        </span>
+                                @if (hasAnyEquipment(hero)) {
+                                    @let esquiveBonus = getStatBonus(hero, 'esquive');
+                                    <span class="weapon-mod" [ngClass]="getBonusClassFromValue(esquiveBonus)">
+                                        ({{ formatBonus(esquiveBonus) }})
+                                    </span>
                                 }
                             </div>
                         </div>
@@ -61,15 +53,11 @@
                                 <span class="emoji">❤️</span>
                                 <span class="hero-value">{{ hero.pv }}</span>
 
-                                @if (hero.armeData) {
-                                    <span class="weapon-mod"
-                                          [ngClass]="{
-                                            'positive': hero.armeData.pv > 0,
-                                            'negative': hero.armeData.pv < 0,
-                                            'zero': hero.armeData.pv === 0
-                                            }">
-                                            ({{ hero.armeData.pv > 0 ? '+' + hero.armeData.pv : hero.armeData.pv }})
-                                        </span>
+                                @if (hasAnyEquipment(hero)) {
+                                    @let pvBonus = getStatBonus(hero, 'pv');
+                                    <span class="weapon-mod" [ngClass]="getBonusClassFromValue(pvBonus)">
+                                        ({{ formatBonus(pvBonus) }})
+                                    </span>
                                 }
                             </div>
                         </div>
@@ -81,32 +69,36 @@
                                 <span class="emoji">💥</span>
                                 <span class="hero-value">{{ hero.degats }}</span>
 
-                                @if (hero.armeData) {
-                                    <span class="weapon-mod"
-                                          [ngClass]="{
-                                            'positive': hero.armeData.degats > 0,
-                                            'negative': hero.armeData.degats < 0,
-                                            'zero': hero.armeData.degats === 0
-                                            }">
-                                            ({{ hero.armeData.degats > 0 ? '+' + hero.armeData.degats : hero.armeData.degats }})
-                                        </span>
+                                @if (hasAnyEquipment(hero)) {
+                                    @let degatsBonus = getStatBonus(hero, 'degats');
+                                    <span class="weapon-mod" [ngClass]="getBonusClassFromValue(degatsBonus)">
+                                        ({{ formatBonus(degatsBonus) }})
+                                    </span>
                                 }
                             </div>
                         </div>
                     </div>
                 </div>
-                <!-- Arme -->
-                @if (hero.armeData) {
-                    <div class="hero-weapon">
-                        <img
-                            [src]="hero.armeData.imageUrl || '/armes/epee.jpeg'"
-                            [alt]="hero.armeData.name"
-                        />
-                        <span>{{ hero.armeData.name }}</span>
+
+                <div class="equipment-showcase">
+                    <h4>Équipements</h4>
+                    <div class="equipment-grid">
+                        @for (slot of getEquipmentDisplay(hero); track slot.key) {
+                            <div class="equipment-badge" [class.has-item]="slot.data">
+                                <span class="slot-label">{{ slot.label }}</span>
+
+                                <div class="equipment-thumb">
+                                    <img
+                                        [src]="slot.data ? (slot.data.imageUrl || slot.fallback) : '/icon-vide.png'"
+                                        [alt]="slot.data?.name || slot.label"
+                                    />
+                                </div>
+
+                                <strong class="equipment-name">{{ slot.data?.name || 'Non équipé' }}</strong>
+                            </div>
+                        }
                     </div>
-                } @else {
-                    <p class="no-weapon" i18n="@@dashboard.noWeapon">Aucune arme</p>
-                }
+                </div>
             </div>
         </div>
     }

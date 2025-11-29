@@ -5,11 +5,30 @@ import { HeroInterface } from '../../data/heroInterface';
 import { HerointerfaceService } from '../../services/herointerface-service';
 import { ArmeService } from '../../services/arme-service';
 import { ArmeInterface } from '../../data/armeInterface';
+import { CasqueInterface } from '../../data/casqueInterface';
+import { PlastronInterface } from '../../data/plastronInterface';
+import { JambiereInterface } from '../../data/jambiereInterface';
+import { CasqueService } from '../../services/casque-service';
+import { PlastronService } from '../../services/plastron-service';
+import { JambiereService } from '../../services/jambiere-service';
 
 type SortColumn = 'name' | 'attaque' | 'esquive' | 'pv' | 'degats' | '';
 type SortDirection = 'asc' | 'desc' | '';
 type StatKey = 'attaque' | 'esquive' | 'pv' | 'degats';
-type HeroWithArme = HeroInterface & { armeData?: ArmeInterface | null };
+type EquipmentSlotKey = 'arme' | 'casque' | 'plastron' | 'jambiere';
+type HeroWithEquipment = HeroInterface & {
+    armeData?: ArmeInterface | null;
+    casqueData?: CasqueInterface | null;
+    plastronData?: PlastronInterface | null;
+    jambiereData?: JambiereInterface | null;
+};
+
+const EQUIPMENT_DETAIL_ROUTES: Record<EquipmentSlotKey, string> = {
+    arme: '/arme-detail',
+    casque: '/casque-detail',
+    plastron: '/plastron-detail',
+    jambiere: '/jambiere-detail',
+};
 
 @Component({
     selector: 'app-heroes',
@@ -19,12 +38,15 @@ type HeroWithArme = HeroInterface & { armeData?: ArmeInterface | null };
     styleUrl: './heroes.css',
 })
 export class Heroes implements OnInit {
-    heroes: HeroWithArme[] = [];
-    filteredHeroes: HeroWithArme[] = [];
-    sortedHeroes: HeroWithArme[] = [];
+    heroes: HeroWithEquipment[] = [];
+    filteredHeroes: HeroWithEquipment[] = [];
+    sortedHeroes: HeroWithEquipment[] = [];
 
     private heroService = inject(HerointerfaceService);
     private armeService = inject(ArmeService);
+    private casqueService = inject(CasqueService);
+    private plastronService = inject(PlastronService);
+    private jambiereService = inject(JambiereService);
 
     sortColumn: SortColumn = 'name';
     sortDirection: SortDirection = 'desc';
@@ -33,12 +55,35 @@ export class Heroes implements OnInit {
 
     searchName = '';
     selectedArme = '';
+    selectedCasque = '';
+    selectedPlastron = '';
+    selectedJambiere = '';
 
     availableArmes: ArmeInterface[] = [];
+    availableCasques: CasqueInterface[] = [];
+    availablePlastrons: PlastronInterface[] = [];
+    availableJambieres: JambiereInterface[] = [];
+
+    readonly equipmentSlots: Array<{ key: EquipmentSlotKey; label: string; fallback: string }> = [
+        { key: 'arme', label: 'Arme', fallback: '/armes/epee.jpeg' },
+        { key: 'casque', label: 'Casque', fallback: '/casques/1.jpeg' },
+        { key: 'plastron', label: 'Plastron', fallback: '/plastrons/1.jpeg' },
+        { key: 'jambiere', label: 'Jambière', fallback: '/jambieres/1.jpeg' },
+    ];
+
+    private readonly slotPropMap: Record<EquipmentSlotKey, keyof HeroWithEquipment> = {
+        arme: 'armeData',
+        casque: 'casqueData',
+        plastron: 'plastronData',
+        jambiere: 'jambiereData',
+    };
 
     ngOnInit(): void {
         this.loadHeroes();
         this.loadArmes();
+        this.loadCasques();
+        this.loadPlastrons();
+        this.loadJambieres();
     }
 
     loadHeroes(): void {
@@ -48,25 +93,80 @@ export class Heroes implements OnInit {
                 this.applyFiltersAndSort();
 
                 this.heroes.forEach((hero, i) => {
-                    if (hero.arme) {
-                        this.armeService.getArme(hero.arme).subscribe({
-                            next: (arme) => {
-                                this.heroes[i].armeData = arme;
-                                this.applyFiltersAndSort();
-                            },
-                            error: (err) => console.error(`Erreur arme du héros ${hero.name}:`, err),
-                        });
-                    }
+                    this.loadHeroEquipment(hero, i);
                 });
             },
             error: (err) => console.error('Erreur chargement héros:', err),
         });
     }
 
+    private loadHeroEquipment(hero: HeroInterface, index: number): void {
+        if (hero.arme) {
+            this.armeService.getArme(hero.arme).subscribe({
+                next: (arme) => {
+                    this.heroes[index].armeData = arme;
+                    this.applyFiltersAndSort();
+                },
+                error: (err) => console.error(`Erreur arme du héros ${hero.name}:`, err),
+            });
+        }
+
+        if (hero.casque) {
+            this.casqueService.getCasque(hero.casque).subscribe({
+                next: (casque) => {
+                    this.heroes[index].casqueData = casque;
+                    this.applyFiltersAndSort();
+                },
+                error: (err) => console.error(`Erreur casque du héros ${hero.name}:`, err),
+            });
+        }
+
+        if (hero.plastron) {
+            this.plastronService.getPlastron(hero.plastron).subscribe({
+                next: (plastron) => {
+                    this.heroes[index].plastronData = plastron;
+                    this.applyFiltersAndSort();
+                },
+                error: (err) => console.error(`Erreur plastron du héros ${hero.name}:`, err),
+            });
+        }
+
+        if (hero.jambiere) {
+            this.jambiereService.getJambiere(hero.jambiere).subscribe({
+                next: (jambiere) => {
+                    this.heroes[index].jambiereData = jambiere;
+                    this.applyFiltersAndSort();
+                },
+                error: (err) => console.error(`Erreur jambière du héros ${hero.name}:`, err),
+            });
+        }
+    }
+
     loadArmes(): void {
         this.armeService.getArmes().subscribe({
             next: (armes) => (this.availableArmes = armes),
             error: (err) => console.error('Erreur chargement armes:', err),
+        });
+    }
+
+    loadCasques(): void {
+        this.casqueService.getCasques().subscribe({
+            next: (casques) => (this.availableCasques = casques),
+            error: (err) => console.error('Erreur chargement casques:', err),
+        });
+    }
+
+    loadPlastrons(): void {
+        this.plastronService.getPlastrons().subscribe({
+            next: (plastrons) => (this.availablePlastrons = plastrons),
+            error: (err) => console.error('Erreur chargement plastrons:', err),
+        });
+    }
+
+    loadJambieres(): void {
+        this.jambiereService.getJambieres().subscribe({
+            next: (jambieres) => (this.availableJambieres = jambieres),
+            error: (err) => console.error('Erreur chargement jambières:', err),
         });
     }
 
@@ -77,10 +177,12 @@ export class Heroes implements OnInit {
             const matchesName = hero.name
                 .toLowerCase()
                 .includes(this.searchName.toLowerCase().trim());
-            const matchesArme =
-                !this.selectedArme ||
-                (hero.armeData && hero.armeData.name === this.selectedArme);
-            return matchesName && matchesArme;
+            const matchesArme = this.matchesEquipmentSelection(hero, 'arme', this.selectedArme);
+            const matchesCasque = this.matchesEquipmentSelection(hero, 'casque', this.selectedCasque);
+            const matchesPlastron = this.matchesEquipmentSelection(hero, 'plastron', this.selectedPlastron);
+            const matchesJambiere = this.matchesEquipmentSelection(hero, 'jambiere', this.selectedJambiere);
+
+            return matchesName && matchesArme && matchesCasque && matchesPlastron && matchesJambiere;
         });
 
         // Tri
@@ -147,11 +249,81 @@ export class Heroes implements OnInit {
         this.applyFiltersAndSort();
     }
 
-    getTotalStat(hero: HeroWithArme, stat: StatKey): number {
-        return (hero[stat] ?? 0) + (hero.armeData?.[stat] ?? 0);
+    onSelectCasque(event: Event): void {
+        this.selectedCasque = (event.target as HTMLSelectElement).value;
+        this.applyFiltersAndSort();
+    }
+
+    onSelectPlastron(event: Event): void {
+        this.selectedPlastron = (event.target as HTMLSelectElement).value;
+        this.applyFiltersAndSort();
+    }
+
+    onSelectJambiere(event: Event): void {
+        this.selectedJambiere = (event.target as HTMLSelectElement).value;
+        this.applyFiltersAndSort();
+    }
+
+    getTotalStat(hero: HeroWithEquipment, stat: StatKey): number {
+        const baseValue = Number(hero[stat] ?? 0);
+        const equipmentBonus = this.getEquipmentList(hero).reduce(
+            (total, equipment) => total + Number(equipment?.[stat] ?? 0),
+            0
+        );
+        return baseValue + equipmentBonus;
+    }
+
+    getEquipmentDisplay(hero: HeroWithEquipment): Array<{
+        key: EquipmentSlotKey;
+        label: string;
+        fallback: string;
+        data?: ArmeInterface | CasqueInterface | PlastronInterface | JambiereInterface | null;
+    }> {
+        return this.equipmentSlots.map((slot) => ({
+            ...slot,
+            data: this.getEquipmentData(hero, slot.key),
+        }));
     }
 
     private isStatColumn(column: SortColumn): column is StatKey {
         return this.statColumns.includes(column as StatKey);
+    }
+
+    private matchesEquipmentSelection(hero: HeroWithEquipment, slot: EquipmentSlotKey, selectedId: string): boolean {
+        if (!selectedId) {
+            return true;
+        }
+        const heroSlotId = (hero as HeroInterface)[slot];
+        if (heroSlotId === selectedId) {
+            return true;
+        }
+        const data = this.getEquipmentData(hero, slot);
+        return data?.id === selectedId;
+    }
+
+    private getEquipmentList(hero: HeroWithEquipment): Array<ArmeInterface | CasqueInterface | PlastronInterface | JambiereInterface | null | undefined> {
+        return [hero.armeData, hero.casqueData, hero.plastronData, hero.jambiereData];
+    }
+
+    private getEquipmentData(
+        hero: HeroWithEquipment,
+        slot: EquipmentSlotKey
+    ): ArmeInterface | CasqueInterface | PlastronInterface | JambiereInterface | null | undefined {
+        const prop = this.slotPropMap[slot];
+        return hero[prop] as
+            | ArmeInterface
+            | CasqueInterface
+            | PlastronInterface
+            | JambiereInterface
+            | null
+            | undefined;
+    }
+
+    getEquipmentLink(slot: EquipmentSlotKey, id?: string | null): string[] | null {
+        if (!id) {
+            return null;
+        }
+        const route = EQUIPMENT_DETAIL_ROUTES[slot];
+        return [route, id];
     }
 }
