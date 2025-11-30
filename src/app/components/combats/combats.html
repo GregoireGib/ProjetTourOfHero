@@ -1,0 +1,125 @@
+<div class="combats-page">
+    <div class="combats-header">
+        <div>
+            <h2>Combat</h2>
+            <p>Visualisez vos affrontements en cours et rejoignez les combats disponibles.</p>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="action-btn primary" routerLink="/combats/new">
+                Créer un nouveau combat
+            </button>
+            <span class="status-pill" [class.online]="!isLoading">
+                {{ isLoading ? 'Chargement...' : 'Données à jour' }}
+            </span>
+        </div>
+    </div>
+
+    <div class="combats-grid">
+        <section class="combats-card">
+            <header>
+                <div>
+                    <h3>Mes combats</h3>
+                    <small>Triés par date de création (plus récents en premier)</small>
+                </div>
+            </header>
+            <div class="table-wrapper" *ngIf="!isLoading; else loadingState">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date de création</th>
+                            <th>Nom du combat</th>
+                            <th class="actions-col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (myCombats.length) {
+                            @for (combat of myCombats; track trackByCombatId($index, combat)) {
+                                <tr>
+                                    <td>{{ formatDate(combat.dateCreation) }}</td>
+                                    <td>
+                                        <div class="combat-name">
+                                            <span class="dot" [class.status-ongoing]="combat.statut === 2" [class.status-waiting]="combat.statut === 1" [class.status-finished]="combat.statut === 3"></span>
+                                            {{ combat.nomCombat }}
+                                        </div>
+                                    </td>
+                                    <td class="actions-col">
+                                        <button
+                                            type="button"
+                                            class="action-btn ghost"
+                                            [routerLink]="['/combats', combat.id]"
+                                        >
+                                            Voir
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        } @else {
+                            <tr>
+                                <td colspan="3" class="empty-table">
+                                    Aucun combat en cours pour le moment.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="combats-card">
+            <header>
+                <div>
+                    <h3>Combats disponibles</h3>
+                    <small>Affiche uniquement les combats en attente d'un joueur.</small>
+                </div>
+            </header>
+            <div class="table-wrapper" *ngIf="!isLoading; else loadingState">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date de création</th>
+                            <th>Nom du combat</th>
+                            <th class="actions-col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (availableCombats.length) {
+                            @for (combat of availableCombats; track trackByCombatId($index, combat)) {
+                                <tr>
+                                    <td>{{ formatDate(combat.dateCreation) }}</td>
+                                    <td>
+                                        <div class="combat-name">
+                                            <span class="dot status-waiting"></span>
+                                            {{ combat.nomCombat }}
+                                        </div>
+                                    </td>
+                                    <td class="actions-col">
+                                        <button
+                                            type="button"
+                                            class="action-btn primary"
+                                            [routerLink]="['/combats', combat.id]"
+                                        >
+                                            Rejoindre
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        } @else {
+                            <tr>
+                                <td colspan="3" class="empty-table">
+                                    Aucun combat disponible pour le moment.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <ng-template #loadingState>
+        <div class="empty-state">
+            <strong>Chargement des combats...</strong>
+            Merci de patienter quelques instants.
+        </div>
+    </ng-template>
+</div>

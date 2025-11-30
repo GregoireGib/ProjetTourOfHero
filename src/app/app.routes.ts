@@ -2,6 +2,8 @@ import { Routes } from '@angular/router';
 import { Heroes } from './components/heroes/heroes';
 import { HeroDetail } from './components/hero-detail/hero-detail';
 import { Dashboard } from './components/dashboard/dashboard';
+import { Combats } from './components/combats/combats';
+import { CombatView } from './components/combat-view/combat-view';
 import { Armes } from './components/armes/armes';
 import { ArmeDetail } from './components/arme-detail/arme-detail';
 import { Casques } from './components/casques/casques';
@@ -23,6 +25,9 @@ export const routes: Routes = [
         children: [
             { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
             { path: 'dashboard', component: Dashboard },
+            { path: 'combats', component: Combats },
+            { path: 'combats/new', component: CombatView },
+            { path: 'combats/:id', component: CombatView },
             { path: 'heroes', component: Heroes },
             { path: 'detail/:id', component: HeroDetail },
             { path: 'hero/new', component: HeroDetail },
