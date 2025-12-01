@@ -19,51 +19,211 @@
 		</div>
 	</header>
 
-	<section class="player-section">
-		<div class="player-info">
-			<div>
-				<h2>{{ getPlayerTitle('joueur1') }}</h2>
-				<p class="player-email">{{ getPlayerEmail('joueur1') }}</p>
-			</div>
-		</div>
-		<div class="hero-grid">
-			@for (hero of getHeroSlots('joueur1'); track $index) {
-				<article class="hero-card hero-card-compact" [class.placeholder]="!hero">
-					@if (hero) {
-						<div class="hero-card-head">
-							<div class="hero-thumb">
-								<img [src]="hero.imageUrl || '/heros/1.jpg'" [alt]="hero.name" />
-							</div>
-							<div>
-								<h4>{{ hero.name }}</h4>
-								<small>ID #{{ hero.id }}</small>
-							</div>
-						</div>
-						<div class="hero-stat-grid">
-							@for (stat of heroStatDefinitions; track stat.key) {
-								<div class="hero-stat-line">
-									<span class="stat-icon">{{ stat.icon }}</span>
-									<span class="stat-label">{{ stat.label }}</span>
-									<span class="stat-value">{{ getHeroStatValue(hero, stat.key) }}</span>
-									<span class="stat-bonus" *ngIf="getHeroStatBonus(hero, stat.key) !== 0">
-										{{ formatBonus(getHeroStatBonus(hero, stat.key)) }}
-									</span>
+	<div class="combat-layout">
+		<div class="heroes-stack">
+			<section class="player-section hero-panel">
+				<div class="player-info">
+					<div>
+						<h2>{{ getPlayerTitle('joueur1') }}</h2>
+					</div>
+				</div>
+				<div class="hero-grid hero-grid-centered">
+					@for (hero of getHeroSlots('joueur1'); track $index) {
+						<article class="hero-card hero-card-modern" [class.placeholder]="!hero">
+							@if (hero) {
+								<div class="hero-card-head">
+									<div class="hero-thumb large">
+										<img [src]="hero.imageUrl || '/heros/1.jpg'" [alt]="hero.name" />
+									</div>
+									<div>
+										<h4>{{ hero.name }}</h4>
+										<small>{{ getPlayerTitle('joueur1') }}</small>
+									</div>
+								</div>
+								<div class="hero-health">
+									<span class="hero-health-label">PV</span>
+									<div class="hero-health-bar">
+										<div
+											class="hero-health-fill"
+											[ngClass]="getHeroHealthFillClasses('joueur1')"
+											[style.width.%]="getHeroHealthPercent(hero)"
+										></div>
+									</div>
+									<small class="hero-health-value">{{ getHeroHealthText(hero) }}</small>
+								</div>
+								<div class="hero-mini-stats">
+									@for (stat of heroStatDefinitions; track stat.key) {
+										@if (stat.key !== 'pv') {
+											<div class="mini-stat">
+												<span class="mini-icon">{{ stat.icon }}</span>
+												<div class="mini-copy">
+													<span class="mini-label">{{ stat.label }}</span>
+													<strong class="mini-value">{{ getHeroStatValue(hero, stat.key) }}</strong>
+												</div>
+											</div>
+										}
+									}
+								</div>
+							} @else {
+								<div class="empty-hero-slot">
+									<p>Emplacement libre</p>
+									<small>Sélectionnez un héros pour ce slot.</small>
 								</div>
 							}
-						</div>
-					} @else {
-						<div class="empty-hero-slot">
-							<p>Emplacement libre</p>
-							<small>Sélectionnez un héros pour ce slot.</small>
-						</div>
+						</article>
 					}
-				</article>
-			}
+				</div>
+			</section>
+			<section class="player-section hero-panel">
+				<div class="player-info">
+					<div>
+						<h2>{{ getPlayerTitle('joueur2') }}</h2>
+					</div>
+				</div>
+				@if (isJoinMode) {
+					<div class="hero-selector">
+						<div class="hero-selector-header">
+							<h3>Sélectionnez vos 3 héros</h3>
+							<span>{{ selectedHeroesCount }} / 3</span>
+						</div>
+						<div class="hero-selector-grid" *ngIf="availableHeroes.length; else joinNoHeroState">
+							@for (hero of availableHeroes; track hero.id) {
+								<label class="hero-option" [class.selected]="isHeroSelected(hero.id)">
+									<input
+										type="checkbox"
+										[checked]="isHeroSelected(hero.id)"
+										(change)="onHeroToggle(hero.id)"
+										[disabled]="!isHeroSelected(hero.id) && hasReachedSelectionLimit"
+									/>
+									<div class="hero-option-content">
+										<div class="hero-option-header">
+											<div>
+												<strong>{{ hero.name }}</strong>
+												<small>ID #{{ hero.id }}</small>
+											</div>
+											<div class="hero-thumb tiny">
+												<img [src]="hero.imageUrl || '/heros/1.jpg'" [alt]="hero.name" />
+											</div>
+										</div>
+										<div class="hero-option-stats">
+											@for (stat of heroStatDefinitions; track stat.key) {
+												<div class="hero-option-stat">
+													<span class="stat-icon">{{ stat.icon }}</span>
+													<span class="stat-label">{{ stat.label }}</span>
+													<span class="stat-value">{{ getHeroStatValue(hero, stat.key) }}</span>
+													<small class="stat-bonus" *ngIf="getHeroStatBonus(hero, stat.key) !== 0">
+														{{ formatBonus(getHeroStatBonus(hero, stat.key)) }}
+													</small>
+												</div>
+											}
+										</div>
+									</div>
+								</label>
+							}
+						</div>
+						<ng-template #joinNoHeroState>
+							<p class="helper-text">Aucun héros n'est disponible. Commencez par en créer dans l'onglet Héros.</p>
+						</ng-template>
+						<p class="helper-text warning" *ngIf="insufficientHeroes">
+							Vous devez disposer d’au moins 3 héros pour lancer le combat.
+						</p>
+					</div>
+					<div class="form-actions">
+						<button type="button" class="primary-btn" (click)="submitJoinCombat()" [disabled]="!canLaunchCombat">
+							{{ isJoiningCombat ? 'Préparation...' : 'Lancer le combat' }}
+						</button>
+					</div>
+					<p class="error-text" *ngIf="joinError">{{ joinError }}</p>
+					<div class="hero-grid">
+						@for (hero of getSelectedHeroSlots(); track $index) {
+							<article class="hero-card hero-card-compact" [class.placeholder]="!hero">
+								@if (hero) {
+									<div class="hero-card-head">
+										<div class="hero-thumb">
+											<img [src]="hero.imageUrl || '/heros/1.jpg'" [alt]="hero.name" />
+										</div>
+										<div>
+											<h4>{{ hero.name }}</h4>
+											<small>ID #{{ hero.id }}</small>
+										</div>
+									</div>
+									<div class="hero-stat-grid">
+										@for (stat of heroStatDefinitions; track stat.key) {
+											<div class="hero-stat-line">
+												<span class="stat-icon">{{ stat.icon }}</span>
+												<span class="stat-label">{{ stat.label }}</span>
+												<span class="stat-value">{{ getHeroStatValue(hero, stat.key) }}</span>
+												<span class="stat-bonus" *ngIf="getHeroStatBonus(hero, stat.key) !== 0">
+													{{ formatBonus(getHeroStatBonus(hero, stat.key)) }}
+												</span>
+											</div>
+										}
+									</div>
+								} @else {
+									<div class="empty-hero-slot">
+										<p>Emplacement libre</p>
+										<small>Sélectionnez un héros pour ce slot.</small>
+									</div>
+								}
+							</article>
+						}
+					</div>
+				} @else if (combat?.joueur2) {
+					<div class="hero-grid hero-grid-centered">
+						@for (hero of getHeroSlots('joueur2'); track $index) {
+							<article class="hero-card hero-card-modern" [class.placeholder]="!hero">
+								@if (hero) {
+									<div class="hero-card-head">
+										<div class="hero-thumb large">
+											<img [src]="hero.imageUrl || '/heros/1.jpg'" [alt]="hero.name" />
+										</div>
+										<div>
+											<h4>{{ hero.name }}</h4>
+											<small>{{ getPlayerTitle('joueur2') }}</small>
+										</div>
+									</div>
+									<div class="hero-health">
+										<span class="hero-health-label">PV</span>
+										<div class="hero-health-bar">
+											<div
+												class="hero-health-fill"
+												[ngClass]="getHeroHealthFillClasses('joueur2')"
+												[style.width.%]="getHeroHealthPercent(hero)"
+											></div>
+										</div>
+										<small class="hero-health-value">{{ getHeroHealthText(hero) }}</small>
+									</div>
+									<div class="hero-mini-stats">
+										@for (stat of heroStatDefinitions; track stat.key) {
+											@if (stat.key !== 'pv') {
+												<div class="mini-stat">
+													<span class="mini-icon">{{ stat.icon }}</span>
+													<div class="mini-copy">
+														<span class="mini-label">{{ stat.label }}</span>
+														<strong class="mini-value">{{ getHeroStatValue(hero, stat.key) }}</strong>
+													</div>
+												</div>
+											}
+										}
+								</div>
+							} @else {
+								<div class="empty-hero-slot">
+									<p>Emplacement libre</p>
+									<small>En attente d'un héros.</small>
+								</div>
+							}
+						</article>
+						}
+					</div>
+				} @else {
+					<div class="empty-state">
+						<strong>Aucun joueur pour le moment.</strong>
+						Invitez un adversaire pour compléter ce combat.
+					</div>
+				}
+			</section>
 		</div>
-	</section>
-
-	<section class="battle-zone">
-		<div class="board-wrapper">
+		<section class="board-wrapper board-panel">
 			<div class="board-header">
 				<h3>Plateau de jeu</h3>
 				<p>{{ boardDescription }}</p>
@@ -97,13 +257,13 @@
 					</div>
 				}
 			</div>
-		</div>
-		<aside class="messages-panel">
+		</section>
+		<aside class="messages-panel slim">
 			<h3>Journal du combat</h3>
 			<div class="messages-list" *ngIf="!loadingMessages; else loadingMessagesTpl">
 				@if (messages.length) {
 					@for (message of messages; track message.id) {
-						<article class="message-item">
+						<article class="message-item" [class.message-new]="isMessageFresh(message.id)">
 							<time>{{ formatMessageDate(message.date) }}</time>
 							<p>{{ message.contenu }}</p>
 						</article>
@@ -116,145 +276,7 @@
 				}
 			</div>
 		</aside>
-	</section>
-
-	<section class="player-section">
-		<div class="player-info">
-			<div>
-				<h2>{{ getPlayerTitle('joueur2') }}</h2>
-				<p class="player-email">{{ getPlayerEmail('joueur2') }}</p>
-			</div>
-		</div>
-		@if (isJoinMode) {
-			<div class="hero-selector">
-				<div class="hero-selector-header">
-					<h3>Sélectionnez vos 3 héros</h3>
-					<span>{{ selectedHeroesCount }} / 3</span>
-				</div>
-				<div class="hero-selector-grid" *ngIf="availableHeroes.length; else joinNoHeroState">
-					@for (hero of availableHeroes; track hero.id) {
-						<label class="hero-option" [class.selected]="isHeroSelected(hero.id)">
-							<input
-								type="checkbox"
-								[checked]="isHeroSelected(hero.id)"
-								(change)="onHeroToggle(hero.id)"
-								[disabled]="!isHeroSelected(hero.id) && hasReachedSelectionLimit"
-							/>
-							<div class="hero-option-content">
-								<div class="hero-option-header">
-									<div>
-										<strong>{{ hero.name }}</strong>
-										<small>ID #{{ hero.id }}</small>
-									</div>
-									<div class="hero-thumb tiny">
-										<img [src]="hero.imageUrl || '/heros/1.jpg'" [alt]="hero.name" />
-									</div>
-								</div>
-								<div class="hero-option-stats">
-									@for (stat of heroStatDefinitions; track stat.key) {
-										<div class="hero-option-stat">
-											<span class="stat-icon">{{ stat.icon }}</span>
-											<span class="stat-label">{{ stat.label }}</span>
-											<span class="stat-value">{{ getHeroStatValue(hero, stat.key) }}</span>
-											<small class="stat-bonus" *ngIf="getHeroStatBonus(hero, stat.key) !== 0">
-												{{ formatBonus(getHeroStatBonus(hero, stat.key)) }}
-											</small>
-										</div>
-									}
-								</div>
-							</div>
-						</label>
-					}
-				</div>
-				<ng-template #joinNoHeroState>
-					<p class="helper-text">Aucun héros n'est disponible. Commencez par en créer dans l'onglet Héros.</p>
-				</ng-template>
-				<p class="helper-text warning" *ngIf="insufficientHeroes">
-					Vous devez disposer d’au moins 3 héros pour lancer le combat.
-				</p>
-			</div>
-			<div class="form-actions">
-				<button type="button" class="primary-btn" (click)="submitJoinCombat()" [disabled]="!canLaunchCombat">
-					{{ isJoiningCombat ? 'Préparation...' : 'Lancer le combat' }}
-				</button>
-			</div>
-			<p class="error-text" *ngIf="joinError">{{ joinError }}</p>
-			<div class="hero-grid">
-				@for (hero of getSelectedHeroSlots(); track $index) {
-					<article class="hero-card hero-card-compact" [class.placeholder]="!hero">
-						@if (hero) {
-							<div class="hero-card-head">
-								<div class="hero-thumb">
-									<img [src]="hero.imageUrl || '/heros/1.jpg'" [alt]="hero.name" />
-								</div>
-								<div>
-									<h4>{{ hero.name }}</h4>
-									<small>ID #{{ hero.id }}</small>
-								</div>
-							</div>
-							<div class="hero-stat-grid">
-								@for (stat of heroStatDefinitions; track stat.key) {
-									<div class="hero-stat-line">
-										<span class="stat-icon">{{ stat.icon }}</span>
-										<span class="stat-label">{{ stat.label }}</span>
-										<span class="stat-value">{{ getHeroStatValue(hero, stat.key) }}</span>
-										<span class="stat-bonus" *ngIf="getHeroStatBonus(hero, stat.key) !== 0">
-											{{ formatBonus(getHeroStatBonus(hero, stat.key)) }}
-										</span>
-									</div>
-								}
-							</div>
-						} @else {
-							<div class="empty-hero-slot">
-								<p>Emplacement libre</p>
-								<small>Sélectionnez un héros pour ce slot.</small>
-							</div>
-						}
-					</article>
-				}
-			</div>
-		} @else if (combat?.joueur2) {
-			<div class="hero-grid">
-				@for (hero of getHeroSlots('joueur2'); track $index) {
-					<article class="hero-card hero-card-compact" [class.placeholder]="!hero">
-						@if (hero) {
-							<div class="hero-card-head">
-								<div class="hero-thumb">
-									<img [src]="hero.imageUrl || '/heros/1.jpg'" [alt]="hero.name" />
-								</div>
-								<div>
-									<h4>{{ hero.name }}</h4>
-									<small>ID #{{ hero.id }}</small>
-								</div>
-							</div>
-							<div class="hero-stat-grid">
-								@for (stat of heroStatDefinitions; track stat.key) {
-									<div class="hero-stat-line">
-										<span class="stat-icon">{{ stat.icon }}</span>
-										<span class="stat-label">{{ stat.label }}</span>
-										<span class="stat-value">{{ getHeroStatValue(hero, stat.key) }}</span>
-										<span class="stat-bonus" *ngIf="getHeroStatBonus(hero, stat.key) !== 0">
-											{{ formatBonus(getHeroStatBonus(hero, stat.key)) }}
-										</span>
-									</div>
-								}
-							</div>
-						} @else {
-							<div class="empty-hero-slot">
-								<p>Emplacement libre</p>
-								<small>En attente d'un héros.</small>
-							</div>
-						}
-					</article>
-				}
-			</div>
-		} @else {
-			<div class="empty-state">
-				<strong>Aucun joueur pour le moment.</strong>
-				Invitez un adversaire pour compléter ce combat.
-			</div>
-		}
-	</section>
+	</div>
 
 	<ng-template #loadingMessagesTpl>
 		<div class="empty-state">

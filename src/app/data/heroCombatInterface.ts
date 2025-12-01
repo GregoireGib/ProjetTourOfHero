@@ -5,6 +5,7 @@ export interface HeroCombatInterface {
     attaque: number;
     esquive: number;
     pv: number;
+    pvInitial: number;
     degats: number;
     arme: string | null;
     casque: string | null;

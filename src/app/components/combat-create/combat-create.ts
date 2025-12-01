@@ -201,6 +201,7 @@ export class CombatCreate implements OnInit, OnDestroy {
             attaque: this.getHeroStatValue(hero, 'attaque'),
             esquive: this.getHeroStatValue(hero, 'esquive'),
             pv: this.getHeroStatValue(hero, 'pv'),
+            pvInitial: this.getHeroStatValue(hero, 'pv'),
             degats: this.getHeroStatValue(hero, 'degats'),
             arme: hero.arme ?? null,
             casque: hero.casque ?? null,

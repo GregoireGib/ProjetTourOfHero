@@ -41,7 +41,9 @@ export class CombatView implements OnInit, OnDestroy {
     private readonly plastronService = inject(PlastronService);
     private readonly jambiereService = inject(JambiereService);
     private readonly destroy$ = new Subject<void>();
+    private readonly messageHighlightDurationMs = 700;
     private messagesSubscription: Subscription | null = null;
+    private readonly recentMessageIds = new Set<string>();
 
     readonly heroStatDefinitions: Array<{ key: StatKey; icon: string; label: string }> = [
         { key: 'attaque', icon: '⚔️', label: 'Attaque' },
@@ -204,11 +206,25 @@ export class CombatView implements OnInit, OnDestroy {
             .getCombatMessages(this.combatId)
             .subscribe({
                 next: (messages) => {
-                    this.messages = [...messages].sort((a, b) => {
+                    const hadMessages = this.messages.length > 0;
+                    const previousIds = new Set(this.messages.map((msg) => String(msg.id)));
+                    const sortedMessages = [...messages].sort((a, b) => {
                         const dateA = new Date(a.date).getTime();
                         const dateB = new Date(b.date).getTime();
-                        return dateA - dateB;
+                        return dateB - dateA;
                     });
+                    if (hadMessages) {
+                        sortedMessages.forEach((message) => {
+                            if (message.id == null) {
+                                return;
+                            }
+                            const messageKey = String(message.id);
+                            if (!previousIds.has(messageKey)) {
+                                this.scheduleMessageHighlight(messageKey);
+                            }
+                        });
+                    }
+                    this.messages = sortedMessages;
                     this.loadingMessages = false;
                 },
                 error: (error) => {
@@ -225,9 +241,13 @@ export class CombatView implements OnInit, OnDestroy {
         }
         const player = this.getCombatPlayer(playerPosition);
         if (!player) {
-            return playerPosition === 'joueur1' ? 'Mes héros' : 'Héros ennemis';
+            return playerPosition === 'joueur1' ? 'Mes héros' : "Héros de l'adversaire";
         }
-        return player.userId && player.userId === this.currentUserId ? 'Mes héros' : 'Héros ennemis';
+        if (player.userId && player.userId === this.currentUserId) {
+            return 'Mes héros';
+        }
+        const ownerLabel = player.userEmail ?? player.userId ?? 'adversaire';
+        return `Héros de ${ownerLabel}`;
     }
 
     getPlayerEmail(playerPosition: 'joueur1' | 'joueur2'): string {
@@ -287,7 +307,8 @@ export class CombatView implements OnInit, OnDestroy {
         const list = Array.isArray(hero) ? hero : [hero];
         return list.map((item) => ({
             ...item,
-            aDejaJoue: (item.aDejaJoue ?? 0) as 0 | 1
+            aDejaJoue: (item.aDejaJoue ?? 0) as 0 | 1,
+            pvInitial: Number(item.pvInitial ?? item.pv ?? 0)
         }));
     }
 
@@ -344,6 +365,7 @@ export class CombatView implements OnInit, OnDestroy {
         }
 
         const joueur2Payload = this.buildPlayerPayload(userId, heroPayload);
+        const startingPlayerEmail = this.combat?.joueur1?.userEmail ?? 'Un joueur';
 
         this.isJoiningCombat = true;
         try {
@@ -352,7 +374,7 @@ export class CombatView implements OnInit, OnDestroy {
                 statut: 2,
                 nextTurnUserId: this.combat.joueur1?.userId ?? userId
             });
-            await this.publishCombatStartMessages(combatId, heroPayload);
+            await this.publishCombatStartMessages(combatId, heroPayload, startingPlayerEmail);
             this.selectedHeroIds = [];
             if (this.combat) {
                 this.combat = {
@@ -384,6 +406,7 @@ export class CombatView implements OnInit, OnDestroy {
             attaque: this.getHeroStatValue(hero, 'attaque'),
             esquive: this.getHeroStatValue(hero, 'esquive'),
             pv: this.getHeroStatValue(hero, 'pv'),
+            pvInitial: this.getHeroStatValue(hero, 'pv'),
             degats: this.getHeroStatValue(hero, 'degats'),
             arme: hero.arme ?? null,
             casque: hero.casque ?? null,
@@ -677,7 +700,8 @@ export class CombatView implements OnInit, OnDestroy {
 
     private async publishCombatStartMessages(
         combatId: string,
-        heroPayload: HeroCombatInterface[]
+        heroPayload: HeroCombatInterface[],
+        startingPlayerEmail: string
     ): Promise<void> {
         const heroNames = heroPayload.map((hero) => hero.name).join(', ');
         const joiningEmail = this.authService.currentUser?.email ?? 'Un joueur';
@@ -690,7 +714,7 @@ export class CombatView implements OnInit, OnDestroy {
         await this.combatService.addCombatMessage({
             combatId,
             date: new Date().toISOString(),
-            contenu: 'Le combat peut commencer !'
+            contenu: `Le combat peut commencer ! Le joueur ${startingPlayerEmail} commence a jouer.`
         });
     }
 
@@ -925,6 +949,69 @@ export class CombatView implements OnInit, OnDestroy {
             'plastronData' in candidate ||
             'jambiereData' in candidate
         );
+    }
+
+    isPlayerFriendly(playerPosition: PlayerPosition): boolean {
+        if (playerPosition === 'joueur2' && this.isJoinMode) {
+            return true;
+        }
+        const player = this.getCombatPlayer(playerPosition);
+        if (player?.userId && this.currentUserId) {
+            return player.userId === this.currentUserId;
+        }
+        return playerPosition === 'joueur1';
+    }
+
+    getHeroHealthFillClasses(playerPosition: PlayerPosition): Record<string, boolean> {
+        const isFriendly = this.isPlayerFriendly(playerPosition);
+        return {
+            'hero-health-fill-friendly': isFriendly,
+            'hero-health-fill-enemy': !isFriendly
+        };
+    }
+
+    getHeroHealthPercent(hero: HeroCombatInterface | null): number {
+        if (!hero) {
+            return 0;
+        }
+        const max = this.getHeroMaxHealth(hero);
+        if (max <= 0) {
+            return 0;
+        }
+        return Math.max(0, Math.min(100, (hero.pv / max) * 100));
+    }
+
+    getHeroHealthText(hero: HeroCombatInterface | null): string {
+        if (!hero) {
+            return '0 / 0';
+        }
+        const current = Math.max(0, Math.round(hero.pv));
+        const max = Math.max(0, Math.round(this.getHeroMaxHealth(hero)));
+        return `${current} / ${max}`;
+    }
+
+    private getHeroMaxHealth(hero: HeroCombatInterface | null): number {
+        if (!hero) {
+            return 0;
+        }
+        return Number(hero.pvInitial ?? hero.pv ?? 0) || 0;
+    }
+
+    isMessageFresh(messageId: string | number | null | undefined): boolean {
+        if (messageId === null || messageId === undefined) {
+            return false;
+        }
+        return this.recentMessageIds.has(String(messageId));
+    }
+
+    private scheduleMessageHighlight(messageId: string): void {
+        if (this.recentMessageIds.has(messageId)) {
+            return;
+        }
+        this.recentMessageIds.add(messageId);
+        setTimeout(() => {
+            this.recentMessageIds.delete(messageId);
+        }, this.messageHighlightDurationMs);
     }
 }
 
