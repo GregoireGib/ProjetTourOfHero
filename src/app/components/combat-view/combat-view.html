@@ -3,9 +3,6 @@
 		<div class="title-block">
 			<p class="breadcrumb">Combats ▸ {{ combatId === 'new' ? 'Nouveau combat' : combat?.id || 'Détail' }}</p>
 			<h1>{{ combatTitle }}</h1>
-			<p class="subtitle" *ngIf="isCreateMode">
-				Préparez votre terrain d'affrontement. Choisissez vos héros, nous nous chargeons du plateau.
-			</p>
 		</div>
 		<div class="header-meta">
 			<span class="status-chip" [class.waiting]="combat?.statut === 1" [class.running]="combat?.statut === 2" [class.finished]="combat?.statut === 3">
@@ -22,74 +19,6 @@
 		</div>
 	</header>
 
-	<section class="creation-panel" *ngIf="isCreateMode">
-		<form [formGroup]="combatForm" (ngSubmit)="submitCombat()" class="creation-form">
-			<div class="form-field">
-				<label for="combat-name">Nom du combat</label>
-				<input id="combat-name" type="text" formControlName="nomCombat" placeholder="Ex : Duel héroïque" />
-				<small class="field-error" *ngIf="combatForm.controls.nomCombat.invalid && combatForm.controls.nomCombat.touched">
-					Le nom doit contenir au moins 3 caractères.
-				</small>
-			</div>
-
-			<div class="hero-selector">
-				<div class="hero-selector-header">
-					<h3>Sélectionnez vos 3 héros</h3>
-					<span>{{ selectedHeroesCount }} / 3</span>
-				</div>
-				<div class="hero-selector-grid" *ngIf="availableHeroes.length; else noHeroState">
-					@for (hero of availableHeroes; track hero.id) {
-						<label class="hero-option" [class.selected]="isHeroSelected(hero.id)">
-							<input
-								type="checkbox"
-								[checked]="isHeroSelected(hero.id)"
-								(change)="onHeroToggle(hero.id)"
-								[disabled]="!isHeroSelected(hero.id) && hasReachedSelectionLimit"
-							/>
-							<div class="hero-option-content">
-								<div class="hero-option-header">
-									<div>
-										<strong>{{ hero.name }}</strong>
-										<small>ID #{{ hero.id }}</small>
-									</div>
-									<div class="hero-thumb tiny">
-										<img [src]="hero.imageUrl || '/heros/1.jpg'" [alt]="hero.name" />
-									</div>
-								</div>
-								<div class="hero-option-stats">
-									@for (stat of heroStatDefinitions; track stat.key) {
-										<div class="hero-option-stat">
-											<span class="stat-icon">{{ stat.icon }}</span>
-											<span class="stat-label">{{ stat.label }}</span>
-											<span class="stat-value">{{ getHeroStatValue(hero, stat.key) }}</span>
-											<small class="stat-bonus" *ngIf="getHeroStatBonus(hero, stat.key) !== 0">
-												{{ formatBonus(getHeroStatBonus(hero, stat.key)) }}
-											</small>
-										</div>
-									}
-								</div>
-							</div>
-						</label>
-					}
-				</div>
-				<ng-template #noHeroState>
-					<p class="helper-text">Aucun héros n'est disponible. Commencez par en créer dans l'onglet Héros.</p>
-				</ng-template>
-				<p class="helper-text warning" *ngIf="insufficientHeroes">
-					Il faut au minimum 3 héros actifs pour lancer un nouveau combat.
-				</p>
-			</div>
-
-			<div class="form-actions">
-				<button type="submit" class="primary-btn" [disabled]="!canSubmitCombat">
-					{{ isSavingCombat ? 'Création du combat...' : 'Valider' }}
-				</button>
-			</div>
-
-			<p class="error-text" *ngIf="creationError">{{ creationError }}</p>
-		</form>
-	</section>
-
 	<section class="player-section">
 		<div class="player-info">
 			<div>
@@ -98,7 +27,7 @@
 			</div>
 		</div>
 		<div class="hero-grid">
-			@for (hero of (isCreateMode ? getSelectedHeroSlots() : getHeroSlots('joueur1')); track $index) {
+			@for (hero of getHeroSlots('joueur1'); track $index) {
 				<article class="hero-card hero-card-compact" [class.placeholder]="!hero">
 					@if (hero) {
 						<div class="hero-card-head">

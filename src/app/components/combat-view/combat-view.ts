@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { CombatInterface } from '../../data/combatInterface';
@@ -25,7 +24,7 @@ import { JambiereInterface } from '../../data/jambiereInterface';
     standalone: true,
     templateUrl: './combat-view.html',
     styleUrl: './combat-view.css',
-    imports: [CommonModule, ReactiveFormsModule]
+    imports: [CommonModule]
 })
 export class CombatView implements OnInit, OnDestroy {
     private static readonly PLAYER_START_ROWS: Record<PlayerPosition, number> = {
@@ -41,7 +40,6 @@ export class CombatView implements OnInit, OnDestroy {
     private readonly casqueService = inject(CasqueService);
     private readonly plastronService = inject(PlastronService);
     private readonly jambiereService = inject(JambiereService);
-    private readonly fb = inject(FormBuilder);
     private readonly destroy$ = new Subject<void>();
     private messagesSubscription: Subscription | null = null;
 
@@ -52,20 +50,13 @@ export class CombatView implements OnInit, OnDestroy {
         { key: 'degats', icon: '💥', label: 'Dégâts' }
     ];
 
-    readonly combatForm = this.fb.nonNullable.group({
-        nomCombat: ['', [Validators.required, Validators.minLength(3)]]
-    });
-
     combatId = '';
     combat: CombatInterface | null = null;
     messages: MessageCombatInterface[] = [];
     loadingCombat = true;
     loadingMessages = true;
-    isCreateMode = false;
     availableHeroes: HeroWithEquipment[] = [];
     selectedHeroIds: string[] = [];
-    isSavingCombat = false;
-    creationError: string | null = null;
     joinError: string | null = null;
     isJoiningCombat = false;
     readonly boardRows = Array.from({ length: 5 }, (_, index) => index);
@@ -74,18 +65,27 @@ export class CombatView implements OnInit, OnDestroy {
     selectedBoardHero: SelectedBoardHero | null = null;
     availableMoveTargets = new Set<string>();
     isProcessingMove = false;
+    readonly heroStatValueFn = (
+        hero: HeroCombatInterface | HeroWithEquipment | null,
+        stat: StatKey
+    ): number => this.getHeroStatValue(hero, stat);
+    readonly heroStatBonusFn = (
+        hero: HeroCombatInterface | HeroWithEquipment | null,
+        stat: StatKey
+    ): number => this.getHeroStatBonus(hero, stat);
+    readonly formatBonusFn = (value: number): string => this.formatBonus(value);
+    readonly isHeroSelectedFn = (heroId: string): boolean => this.isHeroSelected(heroId);
 
     ngOnInit(): void {
         this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe((params) => {
             this.combatId = params.get('id') ?? '';
-            this.isCreateMode = !this.combatId || this.combatId === 'new';
-            if (this.isCreateMode) {
-                this.enterCreateMode();
-            } else {
-                this.leaveCreateMode();
-                this.loadCombat();
-                this.loadMessages();
+            if (!this.combatId || this.combatId === 'new') {
+                void this.router.navigate(['/combats/new']);
+                return;
             }
+            this.resetViewState();
+            this.loadCombat();
+            this.loadMessages();
         });
     }
 
@@ -100,9 +100,6 @@ export class CombatView implements OnInit, OnDestroy {
     }
 
     get combatTitle(): string {
-        if (this.isCreateMode) {
-            return 'Nouveau combat';
-        }
         if (this.loadingCombat) {
             return 'Chargement du combat...';
         }
@@ -110,9 +107,6 @@ export class CombatView implements OnInit, OnDestroy {
     }
 
     get boardDescription(): string {
-        if (this.isCreateMode) {
-            return 'La disposition initiale place automatiquement vos héros sur la première ligne et l’adversaire sur la cinquième.';
-        }
         return 'Plateau de combat 5 x 5 — Sélectionnez un héros pour voir ses déplacements possibles.';
     }
 
@@ -128,18 +122,8 @@ export class CombatView implements OnInit, OnDestroy {
         return this.availableHeroes.length < 3;
     }
 
-    get canSubmitCombat(): boolean {
-        return (
-            this.isCreateMode &&
-            !this.isSavingCombat &&
-            !this.insufficientHeroes &&
-            this.combatForm.valid &&
-            this.selectedHeroesCount === 3
-        );
-    }
-
     get isJoinMode(): boolean {
-        if (this.isCreateMode || this.loadingCombat) {
+        if (this.loadingCombat) {
             return false;
         }
         const userId = this.currentUserId;
@@ -165,7 +149,7 @@ export class CombatView implements OnInit, OnDestroy {
     }
 
     get boardInteractivityEnabled(): boolean {
-        return !this.isCreateMode && this.combat?.statut === 2 && Boolean(this.combat?.nextTurnUserId);
+        return this.combat?.statut === 2 && Boolean(this.combat?.nextTurnUserId);
     }
 
     get isMyTurn(): boolean {
@@ -247,7 +231,7 @@ export class CombatView implements OnInit, OnDestroy {
     }
 
     getPlayerEmail(playerPosition: 'joueur1' | 'joueur2'): string {
-        if ((this.isCreateMode && playerPosition === 'joueur1') || (playerPosition === 'joueur2' && this.isJoinMode)) {
+        if (playerPosition === 'joueur2' && this.isJoinMode) {
             return this.authService.currentUser?.email ?? 'Utilisateur connecté';
         }
         const player = this.getCombatPlayer(playerPosition);
@@ -308,7 +292,7 @@ export class CombatView implements OnInit, OnDestroy {
     }
 
     onHeroToggle(heroId: string): void {
-        if (!this.isCreateMode && !this.isJoinMode) {
+        if (!this.isJoinMode) {
             return;
         }
         if (this.isHeroSelected(heroId)) {
@@ -323,67 +307,6 @@ export class CombatView implements OnInit, OnDestroy {
 
     isHeroSelected(heroId: string): boolean {
         return this.selectedHeroIds.includes(heroId);
-    }
-
-    async submitCombat(): Promise<void> {
-        if (!this.isCreateMode || this.isSavingCombat) {
-            return;
-        }
-        this.creationError = null;
-
-        if (this.combatForm.invalid) {
-            this.combatForm.markAllAsTouched();
-            this.creationError = 'Le nom du combat est obligatoire.';
-            return;
-        }
-
-        if (this.selectedHeroesCount !== 3) {
-            this.creationError = 'Veuillez sélectionner exactement 3 héros.';
-            return;
-        }
-
-        if (this.insufficientHeroes) {
-            this.creationError = 'Vous devez disposer d’au moins 3 héros pour créer un combat.';
-            return;
-        }
-
-        const userId = this.currentUserId;
-        if (!userId) {
-            this.creationError = 'Utilisateur non authentifié.';
-            return;
-        }
-
-        const heroPayload = this.buildHeroCombatPayload('joueur1');
-        if (!heroPayload.length) {
-            this.creationError = 'Impossible de récupérer les héros sélectionnés.';
-            return;
-        }
-
-        const nomCombat = this.combatForm.getRawValue().nomCombat.trim();
-        if (!nomCombat) {
-            this.creationError = 'Le nom du combat ne peut pas être vide.';
-            return;
-        }
-
-        const payload: Omit<CombatInterface, 'id'> = {
-            nomCombat,
-            dateCreation: new Date().toISOString(),
-            statut: 1,
-            joueur1: this.buildPlayerPayload(userId, heroPayload),
-            joueur2: null,
-            nextTurnUserId: userId
-        };
-
-        this.isSavingCombat = true;
-        try {
-            const newCombatId = await this.combatService.createCombat(payload);
-            await this.router.navigate(['/combats', newCombatId]);
-        } catch (error) {
-            console.error('Erreur lors de la création du combat:', error);
-            this.creationError = 'Impossible de créer le combat. Merci de réessayer.';
-        } finally {
-            this.isSavingCombat = false;
-        }
     }
 
     async submitJoinCombat(): Promise<void> {
@@ -488,38 +411,6 @@ export class CombatView implements OnInit, OnDestroy {
             .filter((hero): hero is HeroWithEquipment => Boolean(hero));
     }
 
-    private enterCreateMode(): void {
-        this.loadingCombat = false;
-        this.loadingMessages = false;
-        this.combat = null;
-        this.messages = [];
-        this.creationError = null;
-        this.joinError = null;
-        this.selectedHeroIds = [];
-        this.availableHeroes = [];
-        this.isSavingCombat = false;
-        this.isJoiningCombat = false;
-        this.boardState = this.createEmptyBoard();
-        this.clearBoardSelection();
-        this.messagesSubscription?.unsubscribe();
-        this.messagesSubscription = null;
-        this.combatForm.reset({ nomCombat: this.generateDefaultCombatName() });
-        this.loadAvailableHeroes();
-    }
-
-    private leaveCreateMode(): void {
-        this.creationError = null;
-        this.selectedHeroIds = [];
-        this.availableHeroes = [];
-        this.isSavingCombat = false;
-        this.joinError = null;
-        this.isJoiningCombat = false;
-        this.boardState = this.createEmptyBoard();
-        this.clearBoardSelection();
-        this.messagesSubscription?.unsubscribe();
-        this.messagesSubscription = null;
-    }
-
     private loadAvailableHeroes(): void {
         this.heroService
             .getHeroes()
@@ -532,17 +423,9 @@ export class CombatView implements OnInit, OnDestroy {
                 error: (error) => {
                     console.error('Erreur chargement héros disponibles:', error);
                     this.availableHeroes = [];
-                    this.creationError = 'Impossible de charger vos héros.';
+                    this.joinError = 'Impossible de charger vos héros.';
                 }
             });
-    }
-
-    private generateDefaultCombatName(): string {
-        const formatter = new Intl.DateTimeFormat('fr-FR', {
-            dateStyle: 'medium',
-            timeStyle: 'short'
-        });
-        return `Combat du ${formatter.format(new Date())}`;
     }
 
     private buildPlayerPayload(
@@ -560,9 +443,7 @@ export class CombatView implements OnInit, OnDestroy {
     private prepareJoinModeForCurrentUser(): void {
         if (!this.isJoinMode) {
             this.joinError = null;
-            if (!this.isCreateMode) {
-                this.selectedHeroIds = [];
-            }
+            this.selectedHeroIds = [];
             this.clearBoardSelection();
             return;
         }
@@ -811,6 +692,17 @@ export class CombatView implements OnInit, OnDestroy {
             date: new Date().toISOString(),
             contenu: 'Le combat peut commencer !'
         });
+    }
+
+    private resetViewState(): void {
+        this.selectedHeroIds = [];
+        this.availableHeroes = [];
+        this.joinError = null;
+        this.isJoiningCombat = false;
+        this.boardState = this.createEmptyBoard();
+        this.clearBoardSelection();
+        this.messagesSubscription?.unsubscribe();
+        this.messagesSubscription = null;
     }
 
     private async publishTurnSwitchMessage(
