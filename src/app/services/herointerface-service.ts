@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HeroInterface } from '../data/heroInterface';
-import { addDoc, docData, Firestore, updateDoc } from '@angular/fire/firestore';
+import { addDoc, deleteDoc, docData, Firestore, updateDoc } from '@angular/fire/firestore';
 import { collection, collectionData, doc, query, where } from '@angular/fire/firestore';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -59,5 +59,14 @@ export class HerointerfaceService {
             userId: this.requireUserId(),
         };
         return addDoc(heroCollection, payload).then(() => {});
+    }
+
+    async deleteHero(hero: HeroInterface): Promise<void> {
+        if (!hero.id) {
+            throw new Error('Le héros doit avoir un ID pour être supprimé.');
+        }
+        this.enforceOwnership(hero);
+        const docRef = doc(this.firestore, `${HerointerfaceService.url}/${hero.id}`);
+        await deleteDoc(docRef);
     }
 }

@@ -29,7 +29,11 @@
 				</div>
 				<div class="hero-grid hero-grid-centered">
 					@for (hero of getHeroSlots('joueur1'); track $index) {
-						<article class="hero-card hero-card-modern" [class.placeholder]="!hero">
+						<article
+							class="hero-card hero-card-modern"
+							[class.placeholder]="!hero"
+							[class.hero-dead]="hero && isHeroDead(hero)"
+						>
 							@if (hero) {
 								<div class="hero-card-head">
 									<div class="hero-thumb large">
@@ -99,7 +103,6 @@
 										<div class="hero-option-header">
 											<div>
 												<strong>{{ hero.name }}</strong>
-												<small>ID #{{ hero.id }}</small>
 											</div>
 											<div class="hero-thumb tiny">
 												<img [src]="hero.imageUrl || '/heros/1.jpg'" [alt]="hero.name" />
@@ -111,9 +114,6 @@
 													<span class="stat-icon">{{ stat.icon }}</span>
 													<span class="stat-label">{{ stat.label }}</span>
 													<span class="stat-value">{{ getHeroStatValue(hero, stat.key) }}</span>
-													<small class="stat-bonus" *ngIf="getHeroStatBonus(hero, stat.key) !== 0">
-														{{ formatBonus(getHeroStatBonus(hero, stat.key)) }}
-													</small>
 												</div>
 											}
 										</div>
@@ -144,7 +144,6 @@
 										</div>
 										<div>
 											<h4>{{ hero.name }}</h4>
-											<small>ID #{{ hero.id }}</small>
 										</div>
 									</div>
 									<div class="hero-stat-grid">
@@ -153,9 +152,6 @@
 												<span class="stat-icon">{{ stat.icon }}</span>
 												<span class="stat-label">{{ stat.label }}</span>
 												<span class="stat-value">{{ getHeroStatValue(hero, stat.key) }}</span>
-												<span class="stat-bonus" *ngIf="getHeroStatBonus(hero, stat.key) !== 0">
-													{{ formatBonus(getHeroStatBonus(hero, stat.key)) }}
-												</span>
 											</div>
 										}
 									</div>
@@ -171,7 +167,11 @@
 				} @else if (combat?.joueur2) {
 					<div class="hero-grid hero-grid-centered">
 						@for (hero of getHeroSlots('joueur2'); track $index) {
-							<article class="hero-card hero-card-modern" [class.placeholder]="!hero">
+							<article
+								class="hero-card hero-card-modern"
+								[class.placeholder]="!hero"
+								[class.hero-dead]="hero && isHeroDead(hero)"
+							>
 								@if (hero) {
 									<div class="hero-card-head">
 										<div class="hero-thumb large">
@@ -248,6 +248,8 @@
 									[class.cell-enemy]="isEnemyCell(cell)"
 									[class.hero-selected]="isCellSelected(cell)"
 									[class.available-move]="isCellAvailableForMove(cell)"
+									[class.available-attack]="isCellAttackTarget(cell)"
+									[class.hero-dead]="cell.hero && isHeroDead(cell.hero)"
 									[class.hero-played]="cell.hero?.aDejaJoue === 1"
 									[title]="cell.hero ? cell.hero.name : 'Case vide'"
 									(click)="onBoardCellClick(cell)"
@@ -265,6 +267,57 @@
 						</div>
 					</div>
 				}
+			</div>
+			<div class="combat-result-panel" *ngIf="combatWinner as winner">
+				<p class="combat-result-text">{{ combatWinnerAnnouncement }}</p>
+				<p class="combat-result-subtext">
+					Victoire de <strong>{{ getPlayerDisplayName(winner.player) }}</strong> : tous les héros adverses sont hors
+					de combat.
+				</p>
+				<div class="combat-result-actions">
+					<button type="button" class="primary-btn" (click)="navigateBackToCombats()">
+						Revenir aux combats
+					</button>
+					<button type="button" class="danger-btn" (click)="deleteCombat()" [disabled]="isDeletingCombat">
+						Supprimer ce combat
+					</button>
+				</div>
+			</div>
+			<div class="dice-roll-panel" *ngIf="shouldDisplayDicePanel && diceAnimation">
+				<div class="dice-roll-header">
+					<div>
+						<h4>Jets de {{ diceAnimation.attackerName }} contre {{ diceAnimation.defenderName }}</h4>
+					</div>
+					<button type="button" class="link-btn" (click)="dismissDiceAnimation()" [disabled]="diceAnimation.isAnimating">
+						Fermer
+					</button>
+				</div>
+				<p class="dice-roll-outcome" *ngIf="diceAnimation.outcomeText">
+					{{ diceAnimation.outcomeText }}
+				</p>
+				<div class="dice-groups">
+					@for (group of diceAnimation.groups; track group.id) {
+						@if (group.visible) {
+							<div class="dice-group" [class.animating]="diceAnimation.isAnimating && group.status === 'revealing'">
+								<div class="dice-group-head">
+									<strong>{{ group.label }} : {{ group.diceCountDisplay }}</strong>
+									<span>Total : {{ group.displayedTotal }}</span>
+								</div>
+								@if (group.dice.length) {
+									<div class="dice-row">
+										@for (die of group.dice; track die.id) {
+											<div class="dice-face" [class.dice-revealed]="die.revealed">
+												<img [src]="getDiceImageSrc(die)" alt="Visuel du dé" />
+											</div>
+										}
+									</div>
+								} @else {
+									<p class="dice-no-roll">Aucun dé lancé</p>
+								}
+							</div>
+						}
+					}
+				</div>
 			</div>
 		</section>
 		<aside class="messages-panel slim">

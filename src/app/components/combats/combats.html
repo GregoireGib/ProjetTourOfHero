@@ -28,6 +28,7 @@
                         <tr>
                             <th>Date de création</th>
                             <th>Nom du combat</th>
+                            <th>Statut</th>
                             <th class="actions-col">Action</th>
                         </tr>
                     </thead>
@@ -41,6 +42,12 @@
                                             <span class="dot" [class.status-ongoing]="combat.statut === 2" [class.status-waiting]="combat.statut === 1" [class.status-finished]="combat.statut === 3"></span>
                                             {{ combat.nomCombat }}
                                         </div>
+                                    </td>
+                                    <td class="status-col">
+                                        <span class="status-pill" [ngClass]="getCombatStatusClass(combat.statut)">
+                                            <span class="dot" [class.status-waiting]="combat.statut === 1" [class.status-ongoing]="combat.statut === 2" [class.status-finished]="combat.statut === 3"></span>
+                                            {{ getCombatStatusLabel(combat.statut) }}
+                                        </span>
                                     </td>
                                     <td class="actions-col">
                                         <button
@@ -78,6 +85,7 @@
                         <tr>
                             <th>Date de création</th>
                             <th>Nom du combat</th>
+                            <th>Statut</th>
                             <th class="actions-col">Action</th>
                         </tr>
                     </thead>
@@ -91,6 +99,12 @@
                                             <span class="dot status-waiting"></span>
                                             {{ combat.nomCombat }}
                                         </div>
+                                    </td>
+                                    <td class="status-col">
+                                        <span class="status-pill waiting">
+                                            <span class="dot status-waiting"></span>
+                                            {{ getCombatStatusLabel(combat.statut) }}
+                                        </span>
                                     </td>
                                     <td class="actions-col">
                                         <button

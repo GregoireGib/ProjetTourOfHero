@@ -166,6 +166,7 @@ export class HeroDetail implements OnInit, OnDestroy {
     uploading = false;
     isDragInProgress = false;
     isDropZoneActive = false;
+    isDeletingHero = false;
 
     heroForm!: FormGroup;
     private destroy$ = new Subject<void>();
@@ -186,7 +187,7 @@ export class HeroDetail implements OnInit, OnDestroy {
                 jambiere: [''],
                 imageUrl: [''],
             },
-            { validators: [this.totalPointsValidator(), this.minCaracValidator()] }
+            { validators: [this.totalPointsValidator(), this.statBoundsValidator()] }
         );
 
         this.loadArmes();
@@ -545,6 +546,39 @@ export class HeroDetail implements OnInit, OnDestroy {
         this.heroForm.updateValueAndValidity();
     }
 
+    async onDeleteHero(): Promise<void> {
+        if (!this.hero?.id || this.isDeletingHero) {
+            return;
+        }
+        const confirmation = window.confirm(
+            $localize`:@@heroDetail.deleteConfirm:Voulez-vous vraiment supprimer ce héros ?`
+        );
+        if (!confirmation) {
+            return;
+        }
+
+        this.isDeletingHero = true;
+        try {
+            const heroImage = this.hero.imageUrl ?? '';
+            const heroName = this.hero.name;
+            await this.heroService.deleteHero(this.hero);
+            if (heroImage && !heroImage.startsWith('/')) {
+                try {
+                    await this.storageService.deleteFileByUrl(heroImage);
+                } catch (cleanupError) {
+                    console.error("Impossible de supprimer l'image du héros :", cleanupError);
+                }
+            }
+            this.messageService.add($localize`:@@heroDetail.deleteSuccess:Héros supprimé avec succès.`);
+            this.router.navigate(['/dashboard']);
+        } catch (error) {
+            console.error('Erreur lors de la suppression du héros :', error);
+            this.messageService.add($localize`:@@heroDetail.deleteError:Impossible de supprimer ce héros.`);
+        } finally {
+            this.isDeletingHero = false;
+        }
+    }
+
     getSlotLabel(slot: EquipmentSlotKey): string {
         return this.equipmentSlots.find((s) => s.key === slot)?.label ?? slot;
     }
@@ -570,7 +604,7 @@ export class HeroDetail implements OnInit, OnDestroy {
         };
     }
 
-    private minCaracValidator(): ValidatorFn {
+    private statBoundsValidator(): ValidatorFn {
         return (control: AbstractControl): ValidationErrors | null => {
             const group = control as FormGroup;
             const attaque = Number(group.get('attaque')?.value ?? 0);
@@ -587,8 +621,14 @@ export class HeroDetail implements OnInit, OnDestroy {
                 degats: degats + equipmentTotals.degats
             };
 
-            const isAnyStatBelowMinimum = Object.values(combinedValues).some((value) => value < 1);
-            return isAnyStatBelowMinimum ? { minCarac: true } : null;
+            const errors: ValidationErrors = {};
+            if (Object.values(combinedValues).some((value) => value < 1)) {
+                errors['minCarac'] = true;
+            }
+            if (Object.values(combinedValues).some((value) => value > 15)) {
+                errors['maxCaracExceeded'] = true;
+            }
+            return Object.keys(errors).length ? errors : null;
         };
     }
 

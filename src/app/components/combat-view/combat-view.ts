@@ -67,7 +67,24 @@ export class CombatView implements OnInit, OnDestroy {
     boardState: BoardCell[][] = this.createEmptyBoard();
     selectedBoardHero: SelectedBoardHero | null = null;
     availableMoveTargets = new Set<string>();
-    isProcessingMove = false;
+    availableAttackTargets = new Set<string>();
+    isProcessingAction = false;
+    isDeletingCombat = false;
+    private readonly adjacentOffsets: Array<{ rowOffset: number; colOffset: number }> = [
+        { rowOffset: 1, colOffset: 0 },
+        { rowOffset: -1, colOffset: 0 },
+        { rowOffset: 0, colOffset: 1 },
+        { rowOffset: 0, colOffset: -1 },
+        { rowOffset: 1, colOffset: 1 },
+        { rowOffset: 1, colOffset: -1 },
+        { rowOffset: -1, colOffset: 1 },
+        { rowOffset: -1, colOffset: -1 }
+    ];
+    diceAnimation: DiceAnimationState | null = null;
+    private diceAnimationIntervalId: ReturnType<typeof setInterval> | null = null;
+    private readonly diceAnimationFrequencyMs = 100;
+    private readonly diceRevealIntervalMs = 500;
+    private readonly dicePhaseDelayMs = 1000;
     readonly heroStatValueFn = (
         hero: HeroCombatInterface | HeroWithEquipment | null,
         stat: StatKey
@@ -96,6 +113,7 @@ export class CombatView implements OnInit, OnDestroy {
         this.destroy$.next();
         this.destroy$.complete();
         this.messagesSubscription?.unsubscribe();
+        this.stopDiceAnimation();
     }
 
     get currentUserId(): string | null {
@@ -111,6 +129,16 @@ export class CombatView implements OnInit, OnDestroy {
 
     get boardDescription(): string {
         return 'Plateau de combat 5 x 5 — Sélectionnez un héros pour voir ses déplacements possibles.';
+    }
+
+    get shouldDisplayDicePanel(): boolean {
+        if (!this.diceAnimation) {
+            return false;
+        }
+        if (!this.diceAnimation.attackerUserId) {
+            return true;
+        }
+        return this.diceAnimation.attackerUserId === this.currentUserId;
     }
 
     get selectedHeroesCount(): number {
@@ -152,6 +180,9 @@ export class CombatView implements OnInit, OnDestroy {
     }
 
     get boardInteractivityEnabled(): boolean {
+        if (this.hasCombatWinner) {
+            return false;
+        }
         return this.combat?.statut === 2 && Boolean(this.combat?.nextTurnUserId);
     }
 
@@ -170,6 +201,61 @@ export class CombatView implements OnInit, OnDestroy {
             return 'joueur2';
         }
         return null;
+    }
+
+    get combatWinner(): CombatWinner | null {
+        if (this.loadingCombat || !this.combat) {
+            return null;
+        }
+        if (this.combat.statut !== 2 && this.combat.statut !== 3) {
+            return null;
+        }
+        const joueur1 = this.combat.joueur1 ?? null;
+        const joueur2 = this.combat.joueur2 ?? null;
+        const joueur1Alive = this.countAliveHeroes(joueur1);
+        const joueur2Alive = this.countAliveHeroes(joueur2);
+        if (joueur1Alive > 0 && joueur2Alive === 0 && joueur1) {
+            return { playerKey: 'joueur1', player: joueur1 };
+        }
+        if (joueur2Alive > 0 && joueur1Alive === 0 && joueur2) {
+            return { playerKey: 'joueur2', player: joueur2 };
+        }
+        return null;
+    }
+
+    get hasCombatWinner(): boolean {
+        return Boolean(this.combatWinner);
+    }
+
+    get combatWinnerAnnouncement(): string {
+        const winner = this.combatWinner;
+        if (!winner) {
+            return '';
+        }
+        const winnerName = this.getPlayerDisplayName(winner.player);
+        return `${winnerName} remporte le combat !`;
+    }
+
+    getPlayerDisplayName(player: CombatPlayerInterface | null): string {
+        return player?.userEmail ?? 'Un joueur';
+    }
+
+    navigateBackToCombats(): void {
+        void this.router.navigate(['/combats']);
+    }
+
+    async deleteCombat(): Promise<void> {
+        if (!this.combat?.id || this.isDeletingCombat) {
+            return;
+        }
+        this.isDeletingCombat = true;
+        try {
+            await this.combatService.deleteCombatAndMessages(this.combat.id);
+            await this.router.navigate(['/combats']);
+        } catch (error) {
+            console.error('Impossible de supprimer le combat :', error);
+            this.isDeletingCombat = false;
+        }
     }
 
     private loadCombat(): void {
@@ -492,6 +578,10 @@ export class CombatView implements OnInit, OnDestroy {
             void this.moveSelectedHeroTo(cell.row, cell.col);
             return;
         }
+        if (cell.hero && this.selectedBoardHero && this.isCellAttackTarget(cell)) {
+            void this.attackSelectedHero(cell);
+            return;
+        }
         this.clearBoardSelection();
     }
 
@@ -501,6 +591,10 @@ export class CombatView implements OnInit, OnDestroy {
 
     isCellAvailableForMove(cell: BoardCell): boolean {
         return this.availableMoveTargets.has(this.cellKey(cell.row, cell.col));
+    }
+
+    isCellAttackTarget(cell: BoardCell): boolean {
+        return this.availableAttackTargets.has(this.cellKey(cell.row, cell.col));
     }
 
     isFriendlyCell(cell: BoardCell): boolean {
@@ -546,21 +640,37 @@ export class CombatView implements OnInit, OnDestroy {
         }
         this.selectedBoardHero = { hero: cell.hero, owner: cell.owner };
         this.availableMoveTargets = this.computeAvailableMoves(cell.row, cell.col);
+        this.availableAttackTargets = this.computeAvailableAttacks(cell.row, cell.col, cell.owner);
     }
 
     private computeAvailableMoves(row: number, col: number): Set<string> {
         const moves = new Set<string>();
-        const directions = [
-            { rowOffset: 1, colOffset: 0 },
-            { rowOffset: -1, colOffset: 0 },
-            { rowOffset: 0, colOffset: 1 },
-            { rowOffset: 0, colOffset: -1 },
-            { rowOffset: 1, colOffset: 1 },
-            { rowOffset: 1, colOffset: -1 },
-            { rowOffset: -1, colOffset: 1 },
-            { rowOffset: -1, colOffset: -1 }
-        ];
-        directions.forEach(({ rowOffset, colOffset }) => {
+        this.getAdjacentCells(row, col).forEach(({ row: targetRow, col: targetCol }) => {
+            if (!this.isCellOccupied(targetRow, targetCol)) {
+                moves.add(this.cellKey(targetRow, targetCol));
+            }
+        });
+        return moves;
+    }
+
+    private computeAvailableAttacks(
+        row: number,
+        col: number,
+        owner: PlayerPosition
+    ): Set<string> {
+        const attacks = new Set<string>();
+        this.getAdjacentCells(row, col).forEach(({ row: targetRow, col: targetCol }) => {
+            const cell = this.boardState[targetRow]?.[targetCol];
+            if (cell?.hero && cell.owner && cell.owner !== owner) {
+                attacks.add(this.cellKey(targetRow, targetCol));
+            }
+        });
+        return attacks;
+    }
+
+    private getAdjacentCells(row: number, col: number): Array<{ row: number; col: number }> {
+        const neighbors: Array<{ row: number; col: number }> = [];
+        this.adjacentOffsets.forEach(({ rowOffset, colOffset }) => {
             const targetRow = row + rowOffset;
             const targetCol = col + colOffset;
             if (targetRow < 0 || targetRow >= this.boardRows.length) {
@@ -569,11 +679,9 @@ export class CombatView implements OnInit, OnDestroy {
             if (targetCol < 0 || targetCol >= this.boardCols.length) {
                 return;
             }
-            if (!this.isCellOccupied(targetRow, targetCol)) {
-                moves.add(this.cellKey(targetRow, targetCol));
-            }
+            neighbors.push({ row: targetRow, col: targetCol });
         });
-        return moves;
+        return neighbors;
     }
 
     private cellKey(row: number, col: number): string {
@@ -587,13 +695,132 @@ export class CombatView implements OnInit, OnDestroy {
     private clearBoardSelection(): void {
         this.selectedBoardHero = null;
         this.availableMoveTargets.clear();
+        this.availableAttackTargets.clear();
+    }
+
+    private async attackSelectedHero(targetCell: BoardCell): Promise<void> {
+        if (
+            !this.boardInteractivityEnabled ||
+            !this.isMyTurn ||
+            this.isProcessingAction ||
+            !this.selectedBoardHero ||
+            !targetCell.hero ||
+            !targetCell.owner ||
+            !this.combat?.id
+        ) {
+            return;
+        }
+
+        const targetKey = this.cellKey(targetCell.row, targetCell.col);
+        if (!this.availableAttackTargets.has(targetKey)) {
+            return;
+        }
+
+        const attackerPlayerKey = this.selectedBoardHero.owner;
+        const defenderPlayerKey = targetCell.owner;
+        if (attackerPlayerKey === defenderPlayerKey) {
+            return;
+        }
+
+        const attackerPlayer = this.getCombatPlayer(attackerPlayerKey);
+        const defenderPlayer = this.getCombatPlayer(defenderPlayerKey);
+        if (!attackerPlayer?.hero || !defenderPlayer?.hero) {
+            return;
+        }
+
+        const attackerHero = this.selectedBoardHero.hero;
+        const defenderHero = targetCell.hero;
+
+        const attackRoll = this.rollStatDice(this.getHeroStatValue(attackerHero, 'attaque'));
+        const dodgeRoll = this.rollStatDice(this.getHeroStatValue(defenderHero, 'esquive'));
+
+        let damageRoll: DiceRollResult | null = null;
+        let defenderRemainingPv = defenderHero.pv;
+        let attackOutcome: AttackResolution = 'dodged';
+        if (attackRoll.total > dodgeRoll.total) {
+            damageRoll = this.rollStatDice(this.getHeroStatValue(attackerHero, 'degats'));
+            const damage = damageRoll.total;
+            defenderRemainingPv = Math.max(0, defenderHero.pv - damage);
+            attackOutcome = 'hit';
+        }
+
+        const attackerHeroes = this.normalizeHeroArray(attackerPlayer.hero).map((hero) =>
+            hero.id === attackerHero.id ? { ...hero, aDejaJoue: 1 as 1 } : hero
+        );
+        const defenderHeroes = this.normalizeHeroArray(defenderPlayer.hero).map((hero) => {
+            if (hero.id !== defenderHero.id) {
+                return hero;
+            }
+            const updatedHero: HeroCombatInterface = {
+                ...hero,
+                pv: defenderRemainingPv
+            };
+            if (attackOutcome === 'dodged') {
+                const currentEsquive = Number(hero.esquive ?? 0);
+                const nextEsquive = Math.max(0, currentEsquive - 1);
+                updatedHero.esquive = nextEsquive;
+            }
+            if (defenderRemainingPv <= 0) {
+                updatedHero.positionX = -1;
+                updatedHero.positionY = -1;
+                updatedHero.aDejaJoue = 1 as 1;
+            }
+            return updatedHero;
+        });
+
+        const previousTurnUserId = await this.lockTurnBeforeDiceSequence();
+        let shouldRestoreTurnUser = true;
+
+        try {
+            await this.runDiceAnimationSequence({
+                attackerHero,
+                defenderHero,
+                attackRoll,
+                dodgeRoll,
+                damageRoll,
+                attackOutcome,
+                defenderRemainingPv
+            });
+
+            if (this.combat?.id) {
+                await this.publishAttackMessage({
+                    combatId: this.combat.id,
+                    attacker: attackerHero,
+                    defender: defenderHero,
+                    attackRoll,
+                    dodgeRoll,
+                    damageRoll,
+                    attackOutcome,
+                    defenderRemainingPv
+                });
+            }
+
+                await this.commitActionAndHandleTurn(
+                    {
+                        actingPlayerKey: attackerPlayerKey,
+                        actingHeroes: attackerHeroes,
+                        defenderUpdate: {
+                            playerKey: defenderPlayerKey,
+                            heroes: defenderHeroes
+                        }
+                    },
+                    previousTurnUserId
+                );
+            shouldRestoreTurnUser = false;
+        } catch (error) {
+            console.error("Erreur lors du déroulement de l'attaque :", error);
+        } finally {
+            if (shouldRestoreTurnUser) {
+                await this.restoreTurnUserId(previousTurnUserId);
+            }
+        }
     }
 
     private async moveSelectedHeroTo(row: number, col: number): Promise<void> {
         if (
             !this.boardInteractivityEnabled ||
             !this.isMyTurn ||
-            this.isProcessingMove ||
+            this.isProcessingAction ||
             !this.selectedBoardHero ||
             !this.combat?.id
         ) {
@@ -613,66 +840,149 @@ export class CombatView implements OnInit, OnDestroy {
                 : hero
         );
 
-        const allHeroesPlayed = heroesAfterMove.every((hero) => hero.aDejaJoue === 1);
+            await this.commitActionAndHandleTurn(
+                {
+                    actingPlayerKey: playerKey,
+                    actingHeroes: heroesAfterMove
+                },
+                undefined
+            );
+    }
+
+    private async lockTurnBeforeDiceSequence(): Promise<string | null> {
+        if (!this.combat?.id) {
+            return null;
+        }
+        const previousTurnUserId = this.combat.nextTurnUserId ?? null;
+        try {
+            await this.combatService.updateCombat(this.combat.id, { nextTurnUserId: null });
+            this.combat = { ...this.combat, nextTurnUserId: null };
+        } catch (error) {
+            console.error('Impossible de verrouiller le tour pendant les dés :', error);
+        }
+        return previousTurnUserId;
+    }
+
+    private async restoreTurnUserId(userId: string | null): Promise<void> {
+        if (!this.combat?.id) {
+            return;
+        }
+        if (userId === null) {
+            return;
+        }
+        try {
+            await this.combatService.updateCombat(this.combat.id, { nextTurnUserId: userId });
+            this.combat = { ...this.combat, nextTurnUserId: userId };
+        } catch (error) {
+            console.error('Impossible de restaurer le joueur en cours :', error);
+        }
+    }
+
+    private async commitActionAndHandleTurn(
+        params: CommitActionParams,
+        fallbackNextTurnUserId?: string | null
+    ): Promise<void> {
+        if (!this.combat?.id) {
+            return;
+        }
+        const { actingPlayerKey, actingHeroes, defenderUpdate } = params;
+        const actingPlayer = this.getCombatPlayer(actingPlayerKey);
+        if (!actingPlayer?.hero) {
+            return;
+        }
+
+        const allHeroesPlayed = actingHeroes.every((hero) => hero.aDejaJoue === 1);
         const storedHeroes = allHeroesPlayed
-            ? this.resetHeroesPlayState(heroesAfterMove)
-            : heroesAfterMove;
-
-        const currentTurnPlayer = player;
-        let nextTurnPlayerForMessage: CombatPlayerInterface | null = null;
-        let shouldAnnounceTurnSwitch = false;
-
-        let updatedPlayer: CombatPlayerInterface = {
-            ...player,
-            hero: storedHeroes
-        };
+            ? this.resetHeroesPlayState(actingHeroes)
+            : actingHeroes;
 
         const updatePayload: Partial<CombatInterface> = {};
-        this.assignPlayerToPayload(updatePayload, playerKey, updatedPlayer);
+        const updatedActingPlayer: CombatPlayerInterface = {
+            ...actingPlayer,
+            hero: storedHeroes
+        };
+        this.assignPlayerToPayload(updatePayload, actingPlayerKey, updatedActingPlayer);
 
-        let nextTurnUserId = this.combat.nextTurnUserId ?? null;
+        let defenderPlayerPatched: CombatPlayerInterface | null = null;
+        if (defenderUpdate) {
+            const defenderPlayer = this.getCombatPlayer(defenderUpdate.playerKey);
+            if (defenderPlayer) {
+                defenderPlayerPatched = {
+                    ...defenderPlayer,
+                    hero: defenderUpdate.heroes
+                };
+                this.assignPlayerToPayload(updatePayload, defenderUpdate.playerKey, defenderPlayerPatched);
+            }
+        }
+
+        const currentTurnPlayer = actingPlayer;
+        let nextTurnPlayerForMessage: CombatPlayerInterface | null = null;
+        let shouldAnnounceTurnSwitch = false;
+        let nextTurnUserId = this.combat.nextTurnUserId ?? fallbackNextTurnUserId ?? null;
         let nextPlayerKey: PlayerPosition | null = null;
+        let combatWinnerKey: PlayerPosition | null = null;
 
         if (allHeroesPlayed) {
-            const opponentKey = this.getOpponentKey(playerKey);
+            const opponentKey = this.getOpponentKey(actingPlayerKey);
             const opponentPlayer = opponentKey ? this.getCombatPlayer(opponentKey) : null;
             if (opponentKey && opponentPlayer?.userId) {
                 nextPlayerKey = opponentKey;
             } else {
-                nextPlayerKey = playerKey;
+                nextPlayerKey = actingPlayerKey;
             }
             shouldAnnounceTurnSwitch = true;
         }
 
+        const simulatedJoueur1 = updatePayload.joueur1 ?? this.combat.joueur1 ?? null;
+        const simulatedJoueur2 = updatePayload.joueur2 ?? this.combat.joueur2 ?? null;
+        const joueur1Alive = this.countAliveHeroes(simulatedJoueur1);
+        const joueur2Alive = this.countAliveHeroes(simulatedJoueur2);
+        if (joueur1Alive > 0 && joueur2Alive === 0) {
+            combatWinnerKey = 'joueur1';
+        } else if (joueur2Alive > 0 && joueur1Alive === 0) {
+            combatWinnerKey = 'joueur2';
+        }
+        const combatEnded = combatWinnerKey !== null;
+        if (combatEnded) {
+            updatePayload.statut = 3;
+            nextTurnUserId = null;
+            nextPlayerKey = null;
+            shouldAnnounceTurnSwitch = false;
+            nextTurnPlayerForMessage = null;
+        }
+
         let nextPlayerUpdate: CombatPlayerInterface | null = null;
-        if (nextPlayerKey) {
-            const nextPlayer = this.getCombatPlayer(nextPlayerKey);
-            if (nextPlayer?.userId) {
-                nextTurnUserId = nextPlayer.userId;
+        if (!combatEnded && nextPlayerKey) {
+            const combatNextPlayer = this.getCombatPlayer(nextPlayerKey);
+            const baseNextPlayer =
+                defenderPlayerPatched && defenderUpdate?.playerKey === nextPlayerKey
+                    ? defenderPlayerPatched
+                    : combatNextPlayer;
+
+            if (baseNextPlayer?.userId) {
+                nextTurnUserId = baseNextPlayer.userId;
             }
-            if (nextPlayerKey !== playerKey && nextPlayer?.hero) {
+            if (nextPlayerKey !== actingPlayerKey && baseNextPlayer?.hero) {
                 const resetHeroes = this.resetHeroesPlayState(
-                    this.normalizeHeroArray(nextPlayer.hero)
+                    this.normalizeHeroArray(baseNextPlayer.hero)
                 );
                 nextPlayerUpdate = {
-                    ...nextPlayer,
+                    ...baseNextPlayer,
                     hero: resetHeroes
                 };
                 this.assignPlayerToPayload(updatePayload, nextPlayerKey, nextPlayerUpdate);
             }
             if (shouldAnnounceTurnSwitch) {
                 nextTurnPlayerForMessage =
-                    nextPlayerKey === playerKey
-                        ? updatedPlayer
-                        : nextPlayerUpdate ?? nextPlayer ?? null;
+                    nextPlayerKey === actingPlayerKey
+                        ? updatedActingPlayer
+                        : nextPlayerUpdate ?? baseNextPlayer ?? null;
             }
         }
 
-        if (nextTurnUserId && nextTurnUserId !== this.combat.nextTurnUserId) {
-            updatePayload.nextTurnUserId = nextTurnUserId;
-        }
+        updatePayload.nextTurnUserId = combatEnded ? null : nextTurnUserId ?? null;
 
-        this.isProcessingMove = true;
+        this.isProcessingAction = true;
         try {
             await this.combatService.updateCombat(this.combat.id, updatePayload);
             if (updatePayload.joueur1) {
@@ -682,9 +992,14 @@ export class CombatView implements OnInit, OnDestroy {
                 this.applyPlayerUpdate('joueur2', updatePayload.joueur2);
             }
             if (this.combat) {
+                const statutPatch =
+                    typeof updatePayload.statut !== 'undefined'
+                        ? { statut: updatePayload.statut }
+                        : {};
                 this.combat = {
                     ...this.combat,
-                    nextTurnUserId: updatePayload.nextTurnUserId ?? this.combat.nextTurnUserId
+                    nextTurnUserId: updatePayload.nextTurnUserId ?? null,
+                    ...statutPatch
                 };
             }
             this.rebuildBoardState();
@@ -697,9 +1012,9 @@ export class CombatView implements OnInit, OnDestroy {
                 );
             }
         } catch (error) {
-            console.error('Erreur lors du déplacement du héros:', error);
+            console.error("Erreur lors de la mise à jour de l'action du héros:", error);
         } finally {
-            this.isProcessingMove = false;
+            this.isProcessingAction = false;
         }
     }
 
@@ -752,8 +1067,328 @@ export class CombatView implements OnInit, OnDestroy {
         }
     }
 
+    private async runDiceAnimationSequence(context: AttackAnimationContext): Promise<void> {
+        const shouldAnimate = this.currentUserId === context.attackerHero.userId;
+        if (shouldAnimate) {
+            const diceGroups = this.buildDiceGroups(
+                context.attackRoll,
+                context.dodgeRoll,
+                context.damageRoll,
+                context.attackOutcome
+            );
+            this.startDiceAnimation(diceGroups, {
+                attackerHeroId: context.attackerHero.id,
+                attackerName: context.attackerHero.name,
+                defenderName: context.defenderHero.name,
+                attackerUserId: context.attackerHero.userId,
+                outcomeText: ''
+            });
+        } else {
+            this.stopDiceAnimation();
+        }
+
+        await this.playDiceGroupSequence('attack', context.attackRoll, shouldAnimate);
+        await this.waitForDelay(this.dicePhaseDelayMs);
+        await this.playDiceGroupSequence('dodge', context.dodgeRoll, shouldAnimate);
+
+        if (context.attackOutcome === 'hit' && context.damageRoll) {
+            await this.waitForDelay(this.dicePhaseDelayMs);
+            await this.playDiceGroupSequence('damage', context.damageRoll, shouldAnimate);
+        }
+
+        await this.waitForDelay(this.dicePhaseDelayMs);
+
+        if (shouldAnimate) {
+            this.completeDiceAnimation(context);
+        }
+    }
+
+    private async playDiceGroupSequence(
+        phase: AttackDicePhase,
+        roll: DiceRollResult,
+        animate: boolean
+    ): Promise<void> {
+        if (!animate) {
+            const diceCount = roll.dice.length;
+            if (diceCount > 0) {
+                await this.waitForDelay(this.diceRevealIntervalMs * diceCount);
+            }
+            return;
+        }
+        const group = this.getDiceGroup(phase);
+        if (!group) {
+            return;
+        }
+        group.visible = true;
+        if (this.diceAnimation) {
+            this.diceAnimation.currentPhase = phase;
+        }
+        group.displayedTotal = 0;
+        group.status = group.dice.length ? 'revealing' : 'done';
+        group.dice.forEach((die) => {
+            die.currentValue = this.getRandomInt(1, die.sides);
+            die.revealed = false;
+        });
+        for (const die of group.dice) {
+            await this.waitForDelay(this.diceRevealIntervalMs);
+            die.currentValue = die.finalValue;
+            die.revealed = true;
+            group.displayedTotal += die.finalValue;
+        }
+        if (!group.dice.length) {
+            group.displayedTotal = 0;
+        }
+        group.status = 'done';
+    }
+
+    private waitForDelay(durationMs: number): Promise<void> {
+        return new Promise((resolve) => {
+            setTimeout(() => resolve(), durationMs);
+        });
+    }
+
+    private completeDiceAnimation(context: AttackAnimationContext): void {
+        if (!this.diceAnimation) {
+            return;
+        }
+        const outcomeText =
+            context.attackOutcome === 'hit' && context.damageRoll
+                ? `${context.defenderHero.name} ne parvient pas à esquiver, il subit ${context.damageRoll.total} points de dégâts.`
+                : `${context.defenderHero.name} esquive l'attaque ! Il perd 1 pts d'esquive...`;
+        this.diceAnimation.outcomeText = outcomeText;
+        this.diceAnimation.isAnimating = false;
+        this.diceAnimation.currentPhase = null;
+        this.stopDiceRandomization();
+        this.diceAnimation.groups.forEach((group) => {
+            group.visible = true;
+            group.displayedTotal = group.displayedTotal || group.dice.reduce((sum, die) => sum + die.finalValue, 0);
+            group.status = 'done';
+            group.dice.forEach((die) => {
+                die.currentValue = die.finalValue;
+                die.revealed = true;
+            });
+        });
+    }
+
+    private getDiceGroup(phase: AttackDicePhase): DiceGroupDisplay | undefined {
+        return this.diceAnimation?.groups.find((group) => group.phase === phase);
+    }
+
+    dismissDiceAnimation(): void {
+        if (!this.diceAnimation) {
+            return;
+        }
+        this.stopDiceAnimation(true);
+        this.diceAnimation = null;
+    }
+
+    getDiceImageSrc(die: DiceDisplay): string {
+        const clampedValue = Math.max(1, Math.min(die.sides, die.currentValue));
+        if (die.sides === 3) {
+            return `/dices/des3_${clampedValue}.png`;
+        }
+        return `/dices/${clampedValue}.png`;
+    }
+
+    private rollStatDice(statValue: number): DiceRollResult {
+        const sanitized = Math.max(0, Number.isFinite(statValue) ? statValue : 0);
+        const halfStat = sanitized / 2;
+        const d6Count = Math.max(0, Math.floor(halfStat));
+        const fractionalPart = halfStat - Math.floor(halfStat);
+        const hasHalfDie = Math.abs(fractionalPart - 0.5) <= 0.01;
+        const dice: DiceValue[] = [];
+        for (let i = 0; i < d6Count; i += 1) {
+            dice.push({ sides: 6, value: this.getRandomInt(1, 6) });
+        }
+        if (hasHalfDie) {
+            dice.push({ sides: 3, value: this.getRandomInt(1, 3) });
+        }
+        const total = dice.reduce((sum, die) => sum + die.value, 0);
+        return { dice, total };
+    }
+
+    private buildDiceGroups(
+        attackRoll: DiceRollResult,
+        dodgeRoll: DiceRollResult,
+        damageRoll: DiceRollResult | null,
+        outcome: AttackResolution
+    ): DiceGroupDisplay[] {
+        const groups: DiceGroupDisplay[] = [
+            this.createDiceGroup("Jet d'attaque", 'attack', attackRoll),
+            this.createDiceGroup("Jet d'esquive", 'dodge', dodgeRoll)
+        ];
+        if (outcome === 'hit' && damageRoll) {
+            groups.push(this.createDiceGroup('Dégâts', 'damage', damageRoll));
+        }
+        return groups;
+    }
+
+    private createDiceGroup(
+        label: string,
+        phase: AttackDicePhase,
+        roll: DiceRollResult
+    ): DiceGroupDisplay {
+        const diceCountDisplay = this.getDiceCountDisplay(roll);
+        return {
+            id: `${phase}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            label,
+            phase,
+            total: roll.total,
+            dice: roll.dice.map((die, index) => ({
+                id: `${phase}-die-${index}-${Math.random().toString(36).slice(2, 5)}`,
+                sides: die.sides,
+                currentValue: die.value,
+                finalValue: die.value,
+                revealed: false
+            })),
+            visible: false,
+            displayedTotal: 0,
+            status: 'pending',
+            diceCountDisplay
+        };
+    }
+
+    private getDiceCountDisplay(roll: DiceRollResult): string {
+        if (!roll.dice.length) {
+            return '0 dé';
+        }
+        const d6Count = roll.dice.filter((die) => die.sides === 6).length;
+        const d3Count = roll.dice.filter((die) => die.sides === 3).length;
+        const diceCountValue = d6Count + d3Count * 0.5;
+        const formattedValue = Number.isInteger(diceCountValue)
+            ? diceCountValue.toString()
+            : diceCountValue.toFixed(1);
+        const pluralSuffix = diceCountValue === 1 ? '' : 's';
+        return `${formattedValue} dé${pluralSuffix}`;
+    }
+
+    private startDiceAnimation(
+        groups: DiceGroupDisplay[],
+        context: DiceAnimationContext
+    ): void {
+        this.stopDiceAnimation();
+        const preparedGroups: DiceGroupDisplay[] = groups.map((group) => ({
+            ...group,
+            visible: false,
+            displayedTotal: 0,
+            status: 'pending',
+            dice: group.dice.map((die) => ({
+                ...die,
+                currentValue: this.getRandomInt(1, die.sides),
+                revealed: false
+            }))
+        }));
+        this.diceAnimation = {
+            attackerHeroId: context.attackerHeroId,
+            attackerUserId: context.attackerUserId,
+            attackerName: context.attackerName,
+            defenderName: context.defenderName,
+            outcomeText: context.outcomeText,
+            groups: preparedGroups,
+            isAnimating: true,
+            currentPhase: null
+        };
+        this.diceAnimationIntervalId = setInterval(
+            () => this.randomizeDiceFaces(),
+            this.diceAnimationFrequencyMs
+        );
+    }
+
+    private randomizeDiceFaces(): void {
+        if (!this.diceAnimation) {
+            return;
+        }
+        this.diceAnimation.groups.forEach((group) => {
+            if (!group.visible || group.status === 'done') {
+                return;
+            }
+            group.dice.forEach((die) => {
+                if (!die.revealed) {
+                    die.currentValue = this.getRandomInt(1, die.sides);
+                }
+            });
+        });
+    }
+
+    private stopDiceAnimation(revealFinal = false): void {
+        this.stopDiceRandomization();
+        if (revealFinal && this.diceAnimation) {
+            this.diceAnimation.groups.forEach((group) => {
+                group.dice.forEach((die) => {
+                    die.currentValue = die.finalValue;
+                    die.revealed = true;
+                });
+                group.displayedTotal = group.dice.reduce(
+                    (sum, die) => sum + die.finalValue,
+                    0
+                );
+                group.status = 'done';
+            });
+            this.diceAnimation.isAnimating = false;
+        } else if (!revealFinal) {
+            this.diceAnimation = null;
+        }
+    }
+
+    private stopDiceRandomization(): void {
+        if (this.diceAnimationIntervalId) {
+            clearInterval(this.diceAnimationIntervalId);
+            this.diceAnimationIntervalId = null;
+        }
+    }
+
+    private async publishAttackMessage(params: AttackMessagePayload): Promise<void> {
+        const {
+            combatId,
+            attacker,
+            defender,
+            attackRoll,
+            dodgeRoll,
+            damageRoll,
+            attackOutcome,
+            defenderRemainingPv
+        } = params;
+        const firstMessage = `${attacker.name} attaque ${defender.name} : son attaque est de ${attackRoll.total} et l'esquive de ${defender.name} est de ${dodgeRoll.total}.`;
+        const messages: string[] = [firstMessage];
+        if (attackOutcome === 'hit' && damageRoll) {
+            messages.push(
+                `${defender.name} ne parvient pas à esquiver, il subit ${damageRoll.total} points de dégâts.`
+            );
+        } else {
+            messages.push(`${defender.name} esquive l'attaque ! Il perd 1 pts d'esquive...`);
+        }
+        const remainingPv = Math.round(defenderRemainingPv);
+        if (remainingPv <= 0) {
+            messages.push(`${defender.name} est mort !`);
+        }
+        try {
+            for (const contenu of messages) {
+                await this.combatService.addCombatMessage({
+                    combatId,
+                    date: new Date().toISOString(),
+                    contenu
+                });
+            }
+        } catch (error) {
+            console.error("Impossible d'ajouter le message d'attaque:", error);
+        }
+    }
+
+    private getRandomInt(min: number, max: number): number {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
     private resetHeroesPlayState(heroes: HeroCombatInterface[]): HeroCombatInterface[] {
-        return heroes.map((hero) => ({ ...hero, aDejaJoue: 0 as 0 }));
+        return heroes.map((hero) =>
+            hero.pv > 0 ? { ...hero, aDejaJoue: 0 as 0 } : { ...hero, aDejaJoue: 1 as 1 }
+        );
+    }
+
+    private countAliveHeroes(player: CombatPlayerInterface | null): number {
+        if (!player?.hero) {
+            return 0;
+        }
+        return this.normalizeHeroArray(player.hero).filter((hero) => hero.pv > 0).length;
     }
 
     private getOpponentKey(playerKey: PlayerPosition): PlayerPosition | null {
@@ -936,6 +1571,13 @@ export class CombatView implements OnInit, OnDestroy {
         return equipments.reduce((total, equipment) => total + Number(equipment?.[stat] ?? 0), 0);
     }
 
+    isHeroDead(hero: HeroCombatInterface | HeroWithEquipment | null): boolean {
+        if (!hero) {
+            return false;
+        }
+        return Number(hero.pv ?? 0) <= 0;
+    }
+
     formatBonus(value: number): string {
         if (value > 0) {
             return `+${value}`;
@@ -1037,4 +1679,81 @@ type HeroWithEquipment = HeroInterface & {
     casqueData?: CasqueInterface | null;
     plastronData?: PlastronInterface | null;
     jambiereData?: JambiereInterface | null;
+};
+type CombatWinner = {
+    playerKey: PlayerPosition;
+    player: CombatPlayerInterface;
+};
+type CommitActionParams = {
+    actingPlayerKey: PlayerPosition;
+    actingHeroes: HeroCombatInterface[];
+    defenderUpdate?: {
+        playerKey: PlayerPosition;
+        heroes: HeroCombatInterface[];
+    } | null;
+};
+type DiceSides = 6 | 3;
+type DiceValue = {
+    sides: DiceSides;
+    value: number;
+};
+type DiceRollResult = {
+    dice: DiceValue[];
+    total: number;
+};
+type AttackResolution = 'hit' | 'dodged';
+type DiceDisplay = {
+    id: string;
+    sides: DiceSides;
+    currentValue: number;
+    finalValue: number;
+    revealed: boolean;
+};
+type AttackDicePhase = 'attack' | 'dodge' | 'damage';
+type DiceGroupDisplay = {
+    id: string;
+    label: string;
+    phase: AttackDicePhase;
+    total: number;
+    dice: DiceDisplay[];
+    visible: boolean;
+    displayedTotal: number;
+    status: 'pending' | 'revealing' | 'done';
+    diceCountDisplay: string;
+};
+type DiceAnimationState = {
+    attackerHeroId: string;
+    attackerUserId: string | null;
+    attackerName: string;
+    defenderName: string;
+    outcomeText: string;
+    groups: DiceGroupDisplay[];
+    isAnimating: boolean;
+    currentPhase: AttackDicePhase | null;
+};
+type DiceAnimationContext = {
+    attackerHeroId: string;
+    attackerUserId: string | null;
+    attackerName: string;
+    defenderName: string;
+    outcomeText: string;
+};
+type AttackAnimationContext = {
+    attackerHero: HeroCombatInterface;
+    defenderHero: HeroCombatInterface;
+    attackRoll: DiceRollResult;
+    dodgeRoll: DiceRollResult;
+    damageRoll: DiceRollResult | null;
+    attackOutcome: AttackResolution;
+    defenderRemainingPv: number;
+};
+type AttackMessagePayload = {
+    combatId: string;
+    attacker: HeroCombatInterface;
+    defender: HeroCombatInterface;
+    attackRoll: DiceRollResult;
+    dodgeRoll: DiceRollResult;
+    damageRoll: DiceRollResult | null;
+    attackOutcome: AttackResolution;
+    defenderRemainingPv: number;
 };

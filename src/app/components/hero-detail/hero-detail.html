@@ -247,6 +247,12 @@
                             L’un des équipements sélectionnés rendrait une caractéristique inférieure à 1.
                         </div>
                     }
+
+                    @if (heroForm.hasError('maxCaracExceeded')) {
+                        <div class="error total-error" i18n="@@heroDetail.statTooHigh">
+                            Une caractéristique dépasse la limite de 15 points.
+                        </div>
+                    }
                 </div>
 
                 <button type="submit" [disabled]="heroForm.invalid" class="save-btn primary">
@@ -256,6 +262,23 @@
                         <span i18n="@@heroDetail.createButton">Créer le héros</span>
                     }
                 </button>
+
+                @if (hero) {
+                    <div class="delete-hero-wrapper">
+                        <button
+                            type="button"
+                            class="delete-hero-btn"
+                            (click)="onDeleteHero()"
+                            [disabled]="isDeletingHero"
+                        >
+                            @if (isDeletingHero) {
+                                <span i18n="@@heroDetail.deleteInProgress">Suppression...</span>
+                            } @else {
+                                <span i18n="@@heroDetail.deleteButton">Supprimer le héros</span>
+                            }
+                        </button>
+                    </div>
+                }
             </div>
 
             <div class="equipment-overview-panel">

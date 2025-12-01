@@ -4,8 +4,10 @@ import {
     addDoc,
     collection,
     collectionData,
+    deleteDoc,
     doc,
     docData,
+    getDocs,
     orderBy,
     query,
     updateDoc,
@@ -58,5 +60,15 @@ export class CombatService {
     async addCombatMessage(message: Omit<MessageCombatInterface, 'id'>): Promise<void> {
         const messagesCollection = collection(this.firestore, CombatService.messagesCollectionPath);
         await addDoc(messagesCollection, message);
+    }
+
+    async deleteCombatAndMessages(combatId: string): Promise<void> {
+        const combatDocRef = doc(this.firestore, `${CombatService.collectionPath}/${combatId}`);
+        const messagesRef = collection(this.firestore, CombatService.messagesCollectionPath);
+        const messagesQuery = query(messagesRef, where('combatId', '==', combatId));
+        const snapshot = await getDocs(messagesQuery);
+        const deleteMessagesPromises = snapshot.docs.map((messageDoc) => deleteDoc(messageDoc.ref));
+        await Promise.all(deleteMessagesPromises);
+        await deleteDoc(combatDocRef);
     }
 }

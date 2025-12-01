@@ -89,4 +89,30 @@ export class Combats implements OnInit, OnDestroy {
             minute: '2-digit'
         }).format(date);
     }
+
+    getCombatStatusLabel(status: CombatInterface['statut']): string {
+        switch (status) {
+            case 1:
+                return 'En attente';
+            case 2:
+                return 'En cours';
+            case 3:
+                return 'Terminé';
+            default:
+                return 'Inconnu';
+        }
+    }
+
+    getCombatStatusClass(status: CombatInterface['statut']): string {
+        if (status === 1) {
+            return 'waiting';
+        }
+        if (status === 2) {
+            return 'running';
+        }
+        if (status === 3) {
+            return 'finished';
+        }
+        return '';
+    }
 }
