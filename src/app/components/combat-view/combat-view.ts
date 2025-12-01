@@ -23,7 +23,7 @@ import { JambiereInterface } from '../../data/jambiereInterface';
     selector: 'app-combat-view',
     standalone: true,
     templateUrl: './combat-view.html',
-    styleUrl: './combat-view.css',
+    styleUrls: ['./combat-view.css', './combat-view-board.css'],
     imports: [CommonModule]
 })
 export class CombatView implements OnInit, OnDestroy {
@@ -63,6 +63,7 @@ export class CombatView implements OnInit, OnDestroy {
     isJoiningCombat = false;
     readonly boardRows = Array.from({ length: 5 }, (_, index) => index);
     readonly boardCols = Array.from({ length: 5 }, (_, index) => index);
+    readonly columnLabels = this.boardCols.map((col) => String.fromCharCode(97 + col));
     boardState: BoardCell[][] = this.createEmptyBoard();
     selectedBoardHero: SelectedBoardHero | null = null;
     availableMoveTargets = new Set<string>();
@@ -553,7 +554,11 @@ export class CombatView implements OnInit, OnDestroy {
             { rowOffset: 1, colOffset: 0 },
             { rowOffset: -1, colOffset: 0 },
             { rowOffset: 0, colOffset: 1 },
-            { rowOffset: 0, colOffset: -1 }
+            { rowOffset: 0, colOffset: -1 },
+            { rowOffset: 1, colOffset: 1 },
+            { rowOffset: 1, colOffset: -1 },
+            { rowOffset: -1, colOffset: 1 },
+            { rowOffset: -1, colOffset: -1 }
         ];
         directions.forEach(({ rowOffset, colOffset }) => {
             const targetRow = row + rowOffset;

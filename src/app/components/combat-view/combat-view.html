@@ -229,31 +229,40 @@
 				<p>{{ boardDescription }}</p>
 			</div>
 			<div class="board">
-				@for (row of boardState; track $index) {
-					<div class="board-row">
-						@for (cell of row; track cell.col) {
-							<button
-								type="button"
-								class="board-cell"
-								[class.has-hero]="cell.hero"
-								[class.cell-friendly]="isFriendlyCell(cell)"
-								[class.cell-enemy]="isEnemyCell(cell)"
-								[class.hero-selected]="isCellSelected(cell)"
-								[class.available-move]="isCellAvailableForMove(cell)"
-								[class.hero-played]="cell.hero?.aDejaJoue === 1"
-								[title]="cell.hero ? cell.hero.name : 'Case vide'"
-								(click)="onBoardCellClick(cell)"
-							>
-								@if (cell.hero) {
-									<div class="cell-hero" aria-hidden="true">
-										<img [src]="cell.hero.imageUrl || '/heros/1.jpg'" [alt]="cell.hero.name" />
-									</div>
-									<span class="hero-played-chip" *ngIf="cell.hero?.aDejaJoue === 1">Déjà joué</span>
-								} @else {
-									<span class="cell-coord">{{ cell.row + 1 }} / {{ cell.col + 1 }}</span>
-								}
-							</button>
-						}
+				<div class="board-column-labels">
+					<span class="board-label board-label-spacer" aria-hidden="true"></span>
+					@for (label of columnLabels; track label) {
+						<span class="board-label board-label-col">{{ label }}</span>
+					}
+				</div>
+				@for (row of boardState; track $index; let rowIndex = $index) {
+					<div class="board-row-wrapper">
+						<span class="board-label board-label-row">{{ rowIndex + 1 }}</span>
+						<div class="board-row">
+							@for (cell of row; track cell.col) {
+								<button
+									type="button"
+									class="board-cell"
+									[class.has-hero]="cell.hero"
+									[class.cell-friendly]="isFriendlyCell(cell)"
+									[class.cell-enemy]="isEnemyCell(cell)"
+									[class.hero-selected]="isCellSelected(cell)"
+									[class.available-move]="isCellAvailableForMove(cell)"
+									[class.hero-played]="cell.hero?.aDejaJoue === 1"
+									[title]="cell.hero ? cell.hero.name : 'Case vide'"
+									(click)="onBoardCellClick(cell)"
+								>
+									@if (cell.hero) {
+										<div class="cell-hero" aria-hidden="true">
+											<img [src]="cell.hero.imageUrl || '/heros/1.jpg'" [alt]="cell.hero.name" />
+										</div>
+										<span class="hero-played-chip" *ngIf="cell.hero?.aDejaJoue === 1">Déjà joué</span>
+									} @else {
+										<span class="cell-empty" aria-hidden="true"></span>
+									}
+								</button>
+							}
+						</div>
 					</div>
 				}
 			</div>
