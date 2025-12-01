@@ -4,95 +4,11 @@
         <button routerLink="/arme/new" class="btn-create" i18n="@@weapons.createButton">+ Nouvelle arme</button>
     </div>
 
-    <!-- 🔍 Filtre -->
-    <div class="filters">
-        <input
-            type="text"
-            placeholder="Rechercher une arme..."
-            i18n-placeholder="@@weapons.searchPlaceholder"
-            (input)="onSearchName($event)"
-        />
-    </div>
-
-    <!-- 🧮 Tableau -->
-    <div class="table-wrapper">
-        <table class="armes-table">
-            <thead>
-            <tr>
-                <th i18n="@@weapons.table.header.image">Image</th>
-
-                <th (click)="onSort('name')" class="sortable">
-                    <span i18n="@@weapons.table.header.name">Nom</span>
-                    <div class="sort-icons">
-                        <span [class.active]="getSortState('name') === 'asc'">▲</span>
-                        <span [class.active]="getSortState('name') === 'desc'">▼</span>
-                    </div>
-                </th>
-
-                <th (click)="onSort('attaque')" class="sortable">
-                    <span i18n="@@weapons.table.header.attack">⚔️ Attaque</span>
-                    <div class="sort-icons">
-                        <span [class.active]="getSortState('attaque') === 'asc'">▲</span>
-                        <span [class.active]="getSortState('attaque') === 'desc'">▼</span>
-                    </div>
-                </th>
-
-                <th (click)="onSort('esquive')" class="sortable">
-                    <span i18n="@@weapons.table.header.dodge">🛡️ Esquive</span>
-                    <div class="sort-icons">
-                        <span [class.active]="getSortState('esquive') === 'asc'">▲</span>
-                        <span [class.active]="getSortState('esquive') === 'desc'">▼</span>
-                    </div>
-                </th>
-
-                <th (click)="onSort('pv')" class="sortable">
-                    <span i18n="@@weapons.table.header.health">❤️ PV</span>
-                    <div class="sort-icons">
-                        <span [class.active]="getSortState('pv') === 'asc'">▲</span>
-                        <span [class.active]="getSortState('pv') === 'desc'">▼</span>
-                    </div>
-                </th>
-
-                <th (click)="onSort('degats')" class="sortable">
-                    <span i18n="@@weapons.table.header.damage">💥 Dégâts</span>
-                    <div class="sort-icons">
-                        <span [class.active]="getSortState('degats') === 'asc'">▲</span>
-                        <span [class.active]="getSortState('degats') === 'desc'">▼</span>
-                    </div>
-                </th>
-            </tr>
-            </thead>
-
-            <tbody>
-                @if (sortedArmes.length) {
-                    @for (arme of sortedArmes; track arme.id) {
-                        <tr>
-                        <td>
-                            <img
-                                [src]="arme.imageUrl || '/armes/epee.jpeg'"
-                                alt="{{ arme.name }}"
-                                class="arme-img"
-                            />
-                        </td>
-                        <td>
-                            <a routerLink="/arme-detail/{{ arme.id }}" class="arme-link">
-                                {{ arme.name }}
-                            </a>
-                        </td>
-                        <td>{{ arme.attaque }}</td>
-                        <td>{{ arme.esquive }}</td>
-                        <td>{{ arme.pv }}</td>
-                        <td>{{ arme.degats }}</td>
-                        </tr>
-                    }
-                } @else {
-                    <tr>
-                        <td class="empty-table" colspan="6" i18n="@@weapons.table.empty">
-                            Aucune arme à afficher pour le moment.
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    <app-tableau-equipement
+        [items]="armes"
+        detailRoute="arme-detail"
+        fallbackImage="/armes/epee.jpeg"
+        [searchPlaceholder]="searchPlaceholder"
+        [emptyMessage]="emptyMessage"
+    ></app-tableau-equipement>
 </div>

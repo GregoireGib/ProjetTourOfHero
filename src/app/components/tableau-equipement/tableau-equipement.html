@@ -1,0 +1,88 @@
+<div class="filters">
+    <input
+        type="text"
+        [placeholder]="searchPlaceholder"
+        (input)="onSearch($event)"
+    />
+</div>
+
+<div class="table-wrapper">
+    <table class="equipement-table">
+        <thead>
+            <tr>
+                <th i18n="@@equipment.table.header.image">Image</th>
+
+                <th (click)="onSort('name')" class="sortable">
+                    <span i18n="@@equipment.table.header.name">Nom</span>
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('name') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('name') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('attaque')" class="sortable">
+                    <span i18n="@@equipment.table.header.attack">⚔️ Attaque</span>
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('attaque') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('attaque') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('esquive')" class="sortable">
+                    <span i18n="@@equipment.table.header.dodge">🛡️ Esquive</span>
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('esquive') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('esquive') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('pv')" class="sortable">
+                    <span i18n="@@equipment.table.header.health">❤️ PV</span>
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('pv') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('pv') === 'desc'">▼</span>
+                    </div>
+                </th>
+
+                <th (click)="onSort('degats')" class="sortable">
+                    <span i18n="@@equipment.table.header.damage">💥 Dégâts</span>
+                    <div class="sort-icons">
+                        <span [class.active]="getSortState('degats') === 'asc'">▲</span>
+                        <span [class.active]="getSortState('degats') === 'desc'">▼</span>
+                    </div>
+                </th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @if (sortedItems.length) {
+                @for (item of sortedItems; track item.id) {
+                    <tr>
+                        <td>
+                            <img
+                                [src]="resolveImage(item)"
+                                [alt]="item.name"
+                                class="equipement-img"
+                            />
+                        </td>
+                        <td>
+                            <a [routerLink]="getDetailLink(item.id)" class="equipement-link">
+                                {{ item.name }}
+                            </a>
+                        </td>
+                        <td>{{ item.attaque }}</td>
+                        <td>{{ item.esquive }}</td>
+                        <td>{{ item.pv }}</td>
+                        <td>{{ item.degats }}</td>
+                    </tr>
+                }
+            } @else {
+                <tr>
+                    <td class="empty-table" colspan="6">
+                        {{ emptyMessage }}
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

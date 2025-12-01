@@ -4,92 +4,11 @@
         <button routerLink="/plastron/new" class="btn-create">+ Nouveau plastron</button>
     </div>
 
-    <div class="filters">
-        <input
-            type="text"
-            placeholder="Rechercher un plastron..."
-            (input)="onSearchName($event)"
-        />
-    </div>
-
-    <div class="table-wrapper">
-        <table class="plastrons-table">
-            <thead>
-            <tr>
-                <th>Image</th>
-
-                <th (click)="onSort('name')" class="sortable">
-                    <span>Nom</span>
-                    <div class="sort-icons">
-                        <span [class.active]="getSortState('name') === 'asc'">▲</span>
-                        <span [class.active]="getSortState('name') === 'desc'">▼</span>
-                    </div>
-                </th>
-
-                <th (click)="onSort('attaque')" class="sortable">
-                    <span>⚔️ Attaque</span>
-                    <div class="sort-icons">
-                        <span [class.active]="getSortState('attaque') === 'asc'">▲</span>
-                        <span [class.active]="getSortState('attaque') === 'desc'">▼</span>
-                    </div>
-                </th>
-
-                <th (click)="onSort('esquive')" class="sortable">
-                    <span>🛡️ Esquive</span>
-                    <div class="sort-icons">
-                        <span [class.active]="getSortState('esquive') === 'asc'">▲</span>
-                        <span [class.active]="getSortState('esquive') === 'desc'">▼</span>
-                    </div>
-                </th>
-
-                <th (click)="onSort('pv')" class="sortable">
-                    <span>❤️ PV</span>
-                    <div class="sort-icons">
-                        <span [class.active]="getSortState('pv') === 'asc'">▲</span>
-                        <span [class.active]="getSortState('pv') === 'desc'">▼</span>
-                    </div>
-                </th>
-
-                <th (click)="onSort('degats')" class="sortable">
-                    <span>💥 Dégâts</span>
-                    <div class="sort-icons">
-                        <span [class.active]="getSortState('degats') === 'asc'">▲</span>
-                        <span [class.active]="getSortState('degats') === 'desc'">▼</span>
-                    </div>
-                </th>
-            </tr>
-            </thead>
-
-            <tbody>
-                @if (sortedPlastrons.length) {
-                    @for (plastron of sortedPlastrons; track plastron.id) {
-                        <tr>
-                        <td>
-                            <img
-                                [src]="plastron.imageUrl || '/plastrons/1.jpeg'"
-                                alt="{{ plastron.name }}"
-                                class="plastron-img"
-                            />
-                        </td>
-                        <td>
-                            <a routerLink="/plastron-detail/{{ plastron.id }}" class="plastron-link">
-                                {{ plastron.name }}
-                            </a>
-                        </td>
-                        <td>{{ plastron.attaque }}</td>
-                        <td>{{ plastron.esquive }}</td>
-                        <td>{{ plastron.pv }}</td>
-                        <td>{{ plastron.degats }}</td>
-                        </tr>
-                    }
-                } @else {
-                    <tr>
-                        <td class="empty-table" colspan="6" i18n="@@chestplates.table.empty">
-                            Aucun plastron à afficher pour le moment.
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    <app-tableau-equipement
+        [items]="plastrons"
+        detailRoute="plastron-detail"
+        fallbackImage="/plastrons/1.jpeg"
+        [searchPlaceholder]="searchPlaceholder"
+        [emptyMessage]="emptyMessage"
+    ></app-tableau-equipement>
 </div>
