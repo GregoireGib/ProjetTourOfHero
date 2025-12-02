@@ -10,7 +10,7 @@
 .hero-form-layout {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: 0.75rem;
 }
 
 .hero-header-row {
@@ -49,7 +49,7 @@
 }
 
 .top-stats {
-    height: 650px;
+    height: 570px;
     padding: 1.25rem 1.5rem 1.5rem;
     display: flex;
     flex-direction: column;
@@ -117,7 +117,7 @@
 .hero-image-panel {
     position: relative;
     padding: 0;
-    height: 700px;
+    height: 620px;
     overflow: hidden;
     border-radius: 1rem;
     border: 2px dashed transparent;
@@ -199,7 +199,7 @@
 }
 
 .hero-data-panel {
-    height: 700px;
+    height: 620px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
