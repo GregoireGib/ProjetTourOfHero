@@ -110,12 +110,19 @@
 }
 
 .board-cell.available-attack::after {
-	content: '🎯';
+	content: '';
 	position: absolute;
-	top: 6px;
-	right: 6px;
-	font-size: 0.85rem;
-	opacity: 0.8;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	width: 65%;
+	height: 65%;
+	background-image: url('/attaquer.png');
+	background-size: contain;
+	background-repeat: no-repeat;
+	background-position: center;
+	opacity: 0.85;
+	pointer-events: none;
 }
 
 .board-cell.hero-selected {
@@ -224,8 +231,29 @@
 	color: #0f172a;
 }
 
+.dice-modal-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 1.5rem;
+	background: rgba(15, 23, 42, 0.65);
+	z-index: 1000;
+}
+
+.dice-modal-dialog {
+	width: min(1100px, 100%);
+	max-height: calc(100vh - 3rem);
+	box-shadow: 0 25px 60px rgba(15, 23, 42, 0.35);
+	border-radius: 1.1rem;
+}
+
 .dice-roll-panel {
-	margin-top: 1.25rem;
+	margin-top: 0;
 	width: 100%;
 	border: 1px solid rgba(148, 163, 184, 0.35);
 	border-radius: 1rem;
@@ -241,6 +269,24 @@
 	justify-content: space-between;
 	align-items: flex-start;
 	gap: 1rem;
+}
+
+.dice-roll-header .close-btn {
+	font-size: 1.35rem;
+	width: 2.25rem;
+	height: 2.25rem;
+	border-radius: 999px;
+	border: 1px solid transparent;
+	background: rgba(15, 23, 42, 0.05);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: #0f172a;
+	text-decoration: none;
+}
+
+.dice-roll-header .close-btn:not(:disabled):hover {
+	background: rgba(15, 23, 42, 0.12);
 }
 
 .dice-roll-header h4 {
@@ -282,6 +328,18 @@
 	align-items: center;
 	font-size: 0.9rem;
 	color: #475569;
+}
+
+.dice-total {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+.dice-bonus-label {
+	font-size: 0.75rem;
+	color: #92400e;
+	font-weight: 600;
 }
 
 .dice-row {

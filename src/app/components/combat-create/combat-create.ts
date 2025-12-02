@@ -27,6 +27,7 @@ export type HeroWithEquipment = HeroInterface & {
     casqueData?: CasqueInterface | null;
     plastronData?: PlastronInterface | null;
     jambiereData?: JambiereInterface | null;
+    armureComplete?: 0 | 1;
 };
 
 @Component({
@@ -210,7 +211,8 @@ export class CombatCreate implements OnInit, OnDestroy {
             imageUrl: hero.imageUrl ?? null,
             positionX: randomColumns[index],
             positionY: startingRow,
-            aDejaJoue: 0 as 0
+            aDejaJoue: 0 as 0,
+            armureComplete: this.hasCompleteArmor(hero) ? 1 : 0
         }));
     }
 
@@ -236,7 +238,10 @@ export class CombatCreate implements OnInit, OnDestroy {
             .pipe(takeUntil(this.destroy$))
             .subscribe({
                 next: (heroes) => {
-                    this.availableHeroes = heroes.map((hero) => ({ ...hero }));
+                    this.availableHeroes = heroes.map((hero) => ({
+                        ...hero,
+                        armureComplete: this.hasCompleteArmor(hero) ? 1 : 0
+                    }));
                     this.selectedHeroIds = [];
                     this.loadingHeroes = false;
                     this.availableHeroes.forEach((hero) => this.loadHeroEquipments(hero));
@@ -301,6 +306,13 @@ export class CombatCreate implements OnInit, OnDestroy {
     private generateDefaultCombatName(): string {
         const formatter = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
         return `Combat du ${formatter.format(new Date())}`;
+    }
+
+    private hasCompleteArmor(hero: HeroWithEquipment | null): boolean {
+        if (!hero) {
+            return false;
+        }
+        return Boolean(hero.casque && hero.plastron && hero.jambiere);
     }
 
     private getHeroStatValue(hero: HeroWithEquipment | null, stat: StatKey): number {

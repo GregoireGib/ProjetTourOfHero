@@ -33,6 +33,7 @@
 							class="hero-card hero-card-modern"
 							[class.placeholder]="!hero"
 							[class.hero-dead]="hero && isHeroDead(hero)"
+							[class.hero-card-highlighted]="isHeroHighlighted(hero)"
 						>
 							@if (hero) {
 								<div class="hero-card-head">
@@ -62,10 +63,20 @@
 												<span class="mini-icon">{{ stat.icon }}</span>
 												<div class="mini-copy">
 													<span class="mini-label">{{ stat.label }}</span>
-													<strong class="mini-value">{{ getHeroStatValue(hero, stat.key) }}</strong>
+													<div class="mini-value-row">
+														<strong class="mini-value">{{ getHeroStatValue(hero, stat.key) }}</strong>
+														@if (stat.key === 'degats' && hasWeaponEquipped(hero)) {
+															<span class="weapon-chip" i18n="@@combatView.weaponBonusChip">(+2 arme)</span>
+														}
+													</div>
 												</div>
 											</div>
 										}
+									}
+									@if (hasCompleteArmor(hero)) {
+										<div class="mini-stat">
+											<span class="armor-chip " i18n="@@combatView.fullArmorChip">Armure complète</span>
+										</div>
 									}
 								</div>
 							} @else {
@@ -100,10 +111,13 @@
 										[disabled]="!isHeroSelected(hero.id) && hasReachedSelectionLimit"
 									/>
 									<div class="hero-option-content">
-										<div class="hero-option-header">
-											<div>
-												<strong>{{ hero.name }}</strong>
-											</div>
+											<div class="hero-option-header">
+												<div class="hero-option-title">
+													<strong>{{ hero.name }}</strong>
+													@if (hasCompleteArmor(hero)) {
+														<span class="armor-chip armor-chip-inline" i18n="@@combatView.fullArmorChip">Armure complète</span>
+													}
+												</div>
 											<div class="hero-thumb tiny">
 												<img [src]="hero.imageUrl || '/heros/1.jpg'" [alt]="hero.name" />
 											</div>
@@ -113,9 +127,15 @@
 												<div class="hero-option-stat">
 													<span class="stat-icon">{{ stat.icon }}</span>
 													<span class="stat-label">{{ stat.label }}</span>
-													<span class="stat-value">{{ getHeroStatValue(hero, stat.key) }}</span>
+													<div class="stat-value-wrapper">
+														<span class="stat-value">{{ getHeroStatValue(hero, stat.key) }}</span>
+														@if (stat.key === 'degats' && hasWeaponEquipped(hero)) {
+															<span class="weapon-chip" i18n="@@combatView.weaponBonusChip">(+2 arme)</span>
+														}
+													</div>
 												</div>
 											}
+
 										</div>
 									</div>
 								</label>
@@ -138,22 +158,31 @@
 						@for (hero of getSelectedHeroSlots(); track $index) {
 							<article class="hero-card hero-card-compact" [class.placeholder]="!hero">
 								@if (hero) {
-									<div class="hero-card-head">
-										<div class="hero-thumb">
-											<img [src]="hero.imageUrl || '/heros/1.jpg'" [alt]="hero.name" />
-										</div>
-										<div>
-											<h4>{{ hero.name }}</h4>
-										</div>
+										<div class="hero-card-head">
+											<div class="hero-thumb">
+												<img [src]="hero.imageUrl || '/heros/1.jpg'" [alt]="hero.name" />
+											</div>
+											<div class="hero-option-title">
+												<h4>{{ hero.name }}</h4>
+												@if (hasCompleteArmor(hero)) {
+													<span class="armor-chip armor-chip-inline" i18n="@@combatView.fullArmorChip">Armure complète</span>
+												}
+											</div>
 									</div>
 									<div class="hero-stat-grid">
 										@for (stat of heroStatDefinitions; track stat.key) {
 											<div class="hero-stat-line">
 												<span class="stat-icon">{{ stat.icon }}</span>
 												<span class="stat-label">{{ stat.label }}</span>
-												<span class="stat-value">{{ getHeroStatValue(hero, stat.key) }}</span>
+												<div class="stat-value-wrapper">
+													<span class="stat-value">{{ getHeroStatValue(hero, stat.key) }}</span>
+													@if (stat.key === 'degats' && hasWeaponEquipped(hero)) {
+														<span class="weapon-chip" i18n="@@combatView.weaponBonusChip">(+2 arme)</span>
+													}
+												</div>
 											</div>
 										}
+
 									</div>
 								} @else {
 									<div class="empty-hero-slot">
@@ -171,6 +200,7 @@
 								class="hero-card hero-card-modern"
 								[class.placeholder]="!hero"
 								[class.hero-dead]="hero && isHeroDead(hero)"
+								[class.hero-card-highlighted]="isHeroHighlighted(hero)"
 							>
 								@if (hero) {
 									<div class="hero-card-head">
@@ -200,10 +230,20 @@
 													<span class="mini-icon">{{ stat.icon }}</span>
 													<div class="mini-copy">
 														<span class="mini-label">{{ stat.label }}</span>
-														<strong class="mini-value">{{ getHeroStatValue(hero, stat.key) }}</strong>
+														<div class="mini-value-row">
+															<strong class="mini-value">{{ getHeroStatValue(hero, stat.key) }}</strong>
+															@if (stat.key === 'degats' && hasWeaponEquipped(hero)) {
+																<span class="weapon-chip" i18n="@@combatView.weaponBonusChip">(+2 arme)</span>
+															}
+														</div>
 													</div>
 												</div>
 											}
+										}
+										@if (hasCompleteArmor(hero)) {
+											<div class="mini-stat">
+												<span class="armor-chip" i18n="@@combatView.fullArmorChip">Armure complète</span>
+											</div>
 										}
 								</div>
 							} @else {
@@ -278,45 +318,60 @@
 					<button type="button" class="primary-btn" (click)="navigateBackToCombats()">
 						Revenir aux combats
 					</button>
-					<button type="button" class="danger-btn" (click)="deleteCombat()" [disabled]="isDeletingCombat">
+					<button type="button" class="danger-btn" (click)="confirmDeleteCombat()" [disabled]="isDeletingCombat">
 						Supprimer ce combat
 					</button>
 				</div>
 			</div>
-			<div class="dice-roll-panel" *ngIf="shouldDisplayDicePanel && diceAnimation">
-				<div class="dice-roll-header">
-					<div>
-						<h4>Jets de {{ diceAnimation.attackerName }} contre {{ diceAnimation.defenderName }}</h4>
-					</div>
-					<button type="button" class="link-btn" (click)="dismissDiceAnimation()" [disabled]="diceAnimation.isAnimating">
-						Fermer
-					</button>
-				</div>
-				<p class="dice-roll-outcome" *ngIf="diceAnimation.outcomeText">
-					{{ diceAnimation.outcomeText }}
-				</p>
-				<div class="dice-groups">
-					@for (group of diceAnimation.groups; track group.id) {
-						@if (group.visible) {
-							<div class="dice-group" [class.animating]="diceAnimation.isAnimating && group.status === 'revealing'">
-								<div class="dice-group-head">
-									<strong>{{ group.label }} : {{ group.diceCountDisplay }}</strong>
-									<span>Total : {{ group.displayedTotal }}</span>
-								</div>
-								@if (group.dice.length) {
-									<div class="dice-row">
-										@for (die of group.dice; track die.id) {
-											<div class="dice-face" [class.dice-revealed]="die.revealed">
-												<img [src]="getDiceImageSrc(die)" alt="Visuel du dé" />
+			<div class="dice-modal-overlay" *ngIf="shouldDisplayDicePanel && diceAnimation">
+				<div class="dice-modal-dialog" role="dialog" aria-modal="true" aria-label="Résultats des jets de dés">
+					<div class="dice-roll-panel">
+						<div class="dice-roll-header">
+							<div>
+								<h4>Jets de {{ diceAnimation.attackerName }} contre {{ diceAnimation.defenderName }}</h4>
+							</div>
+							<button
+								type="button"
+								class="link-btn close-btn"
+								(click)="dismissDiceAnimation()"
+								[disabled]="diceAnimation.isAnimating"
+								aria-label="Fermer les jets de dés"
+							>
+								<span aria-hidden="true">&times;</span>
+							</button>
+						</div>
+						<p class="dice-roll-outcome" *ngIf="diceAnimation.outcomeText">
+							{{ diceAnimation.outcomeText }}
+						</p>
+						<div class="dice-groups">
+							@for (group of diceAnimation.groups; track group.id) {
+								@if (group.visible) {
+									<div class="dice-group" [class.animating]="diceAnimation.isAnimating && group.status === 'revealing'">
+										<div class="dice-group-head">
+											<strong>{{ group.label }} : {{ group.diceCountDisplay }}</strong>
+													<span class="dice-total">
+														Total : {{ group.displayedTotal }}
+														@if (group.bonusLabel) {
+															<small class="dice-bonus-label">{{ group.bonusLabel }}</small>
+														}
+													</span>
+										</div>
+										@if (group.dice.length) {
+											<div class="dice-row">
+												@for (die of group.dice; track die.id) {
+													<div class="dice-face" [class.dice-revealed]="die.revealed">
+														<img [src]="getDiceImageSrc(die)" alt="Visuel du dé" />
+													</div>
+												}
 											</div>
+										} @else {
+											<p class="dice-no-roll">Aucun dé lancé</p>
 										}
 									</div>
-								} @else {
-									<p class="dice-no-roll">Aucun dé lancé</p>
 								}
-							</div>
-						}
-					}
+							}
+						</div>
+					</div>
 				</div>
 			</div>
 		</section>

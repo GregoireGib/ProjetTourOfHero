@@ -85,6 +85,7 @@ export class CombatView implements OnInit, OnDestroy {
     private readonly diceAnimationFrequencyMs = 100;
     private readonly diceRevealIntervalMs = 500;
     private readonly dicePhaseDelayMs = 1000;
+    private readonly weaponDamageBonus = 2;
     readonly heroStatValueFn = (
         hero: HeroCombatInterface | HeroWithEquipment | null,
         stat: StatKey
@@ -258,6 +259,17 @@ export class CombatView implements OnInit, OnDestroy {
         }
     }
 
+    confirmDeleteCombat(): void {
+        if (!this.combat?.id || this.isDeletingCombat) {
+            return;
+        }
+        const shouldDelete = window.confirm('Êtes-vous sûr de vouloir supprimer ce combat ? Cette action est définitive.');
+        if (!shouldDelete) {
+            return;
+        }
+        void this.deleteCombat();
+    }
+
     private loadCombat(): void {
         this.loadingCombat = true;
         this.combatService
@@ -395,7 +407,15 @@ export class CombatView implements OnInit, OnDestroy {
         return list.map((item) => ({
             ...item,
             aDejaJoue: (item.aDejaJoue ?? 0) as 0 | 1,
-            pvInitial: Number(item.pvInitial ?? item.pv ?? 0)
+            pvInitial: Number(item.pvInitial ?? item.pv ?? 0),
+            armureComplete:
+                (item as Partial<HeroCombatInterface>).armureComplete === 1
+                    ? 1
+                    : (item as Partial<HeroCombatInterface>).armureComplete === 0
+                        ? 0
+                        : this.hasCompleteArmor(item)
+                            ? 1
+                            : 0
         }));
     }
 
@@ -502,7 +522,8 @@ export class CombatView implements OnInit, OnDestroy {
             imageUrl: hero.imageUrl ?? null,
             positionX: randomColumns[index],
             positionY: startingRow,
-            aDejaJoue: 0 as 0
+            aDejaJoue: 0 as 0,
+            armureComplete: this.hasCompleteArmor(hero) ? 1 : 0
         }));
     }
 
@@ -527,7 +548,10 @@ export class CombatView implements OnInit, OnDestroy {
             .pipe(takeUntil(this.destroy$))
             .subscribe({
                 next: (heroes) => {
-                    this.availableHeroes = heroes.map((hero) => ({ ...hero }));
+                    this.availableHeroes = heroes.map((hero) => ({
+                        ...hero,
+                        armureComplete: this.hasCompleteArmor(hero) ? 1 : 0
+                    }));
                     this.availableHeroes.forEach((hero) => this.loadHeroEquipments(hero));
                 },
                 error: (error) => {
@@ -587,6 +611,43 @@ export class CombatView implements OnInit, OnDestroy {
 
     isCellSelected(cell: BoardCell): boolean {
         return Boolean(cell.hero && this.selectedBoardHero?.hero.id === cell.hero.id);
+    }
+
+    isHeroHighlighted(hero: HeroCombatInterface | HeroWithEquipment | null): boolean {
+        if (!hero) {
+            return false;
+        }
+        return this.selectedBoardHero?.hero.id === hero.id;
+    }
+
+    hasCompleteArmor(hero: HeroCombatInterface | HeroWithEquipment | null): boolean {
+        if (!hero) {
+            return false;
+        }
+        return Boolean(hero.casque && hero.plastron && hero.jambiere);
+    }
+
+    hasWeaponEquipped(hero: HeroCombatInterface | HeroWithEquipment | null): boolean {
+        return Boolean(hero?.arme);
+    }
+
+    private getWeaponDamageBonus(
+        hero: HeroCombatInterface | HeroWithEquipment | null
+    ): number {
+        return this.hasWeaponEquipped(hero) ? this.weaponDamageBonus : 0;
+    }
+
+    private getMitigatedDamage(
+        damage: number,
+        hero: HeroCombatInterface | HeroWithEquipment | null
+    ): { effectiveDamage: number; armorReduced: boolean } {
+        const hasArmorFlag = (hero as HeroCombatInterface | null)?.armureComplete === 1;
+        const hasEquipmentArmor = this.hasCompleteArmor(hero);
+        if (!hero || (!hasArmorFlag && !hasEquipmentArmor) || damage <= 0) {
+            return { effectiveDamage: Math.max(0, damage), armorReduced: false };
+        }
+        const reduced = Math.max(1, Math.ceil(damage / 2));
+        return { effectiveDamage: reduced, armorReduced: true };
     }
 
     isCellAvailableForMove(cell: BoardCell): boolean {
@@ -737,10 +798,20 @@ export class CombatView implements OnInit, OnDestroy {
         let damageRoll: DiceRollResult | null = null;
         let defenderRemainingPv = defenderHero.pv;
         let attackOutcome: AttackResolution = 'dodged';
+        let effectiveDamage = 0;
+        let armorReduced = false;
+        let weaponBonusApplied = 0;
+        let armorAdjustedDamage = 0;
+        let baseDamageTotal = 0;
         if (attackRoll.total > dodgeRoll.total) {
             damageRoll = this.rollStatDice(this.getHeroStatValue(attackerHero, 'degats'));
-            const damage = damageRoll.total;
-            defenderRemainingPv = Math.max(0, defenderHero.pv - damage);
+            baseDamageTotal = damageRoll.total;
+            const mitigation = this.getMitigatedDamage(baseDamageTotal, defenderHero);
+            armorAdjustedDamage = mitigation.effectiveDamage;
+            armorReduced = mitigation.armorReduced;
+            weaponBonusApplied = this.getWeaponDamageBonus(attackerHero);
+            effectiveDamage = armorAdjustedDamage + weaponBonusApplied;
+            defenderRemainingPv = Math.max(0, defenderHero.pv - effectiveDamage);
             attackOutcome = 'hit';
         }
 
@@ -779,7 +850,12 @@ export class CombatView implements OnInit, OnDestroy {
                 dodgeRoll,
                 damageRoll,
                 attackOutcome,
-                defenderRemainingPv
+                defenderRemainingPv,
+                effectiveDamage,
+                armorReduced,
+                weaponBonusApplied,
+                armorAdjustedDamage,
+                baseDamageTotal
             });
 
             if (this.combat?.id) {
@@ -791,7 +867,12 @@ export class CombatView implements OnInit, OnDestroy {
                     dodgeRoll,
                     damageRoll,
                     attackOutcome,
-                    defenderRemainingPv
+                    defenderRemainingPv,
+                    effectiveDamage,
+                    armorReduced,
+                    weaponBonusApplied,
+                    armorAdjustedDamage,
+                    baseDamageTotal
                 });
             }
 
@@ -1074,7 +1155,8 @@ export class CombatView implements OnInit, OnDestroy {
                 context.attackRoll,
                 context.dodgeRoll,
                 context.damageRoll,
-                context.attackOutcome
+                context.attackOutcome,
+                context.weaponBonusApplied
             );
             this.startDiceAnimation(diceGroups, {
                 attackerHeroId: context.attackerHero.id,
@@ -1151,17 +1233,34 @@ export class CombatView implements OnInit, OnDestroy {
         if (!this.diceAnimation) {
             return;
         }
-        const outcomeText =
-            context.attackOutcome === 'hit' && context.damageRoll
-                ? `${context.defenderHero.name} ne parvient pas à esquiver, il subit ${context.damageRoll.total} points de dégâts.`
-                : `${context.defenderHero.name} esquive l'attaque ! Il perd 1 pts d'esquive...`;
+        let outcomeText: string;
+        if (context.attackOutcome === 'hit' && context.damageRoll) {
+            const baseDamage = context.baseDamageTotal || context.damageRoll.total;
+            if (context.armorReduced) {
+                const armorResult = context.armorAdjustedDamage || Math.ceil(baseDamage / 2);
+                if (context.weaponBonusApplied) {
+                    outcomeText = `${context.defenderHero.name} a subit ${baseDamage} / 2 = ${armorResult}, puis ${armorResult} + ${context.weaponBonusApplied} = ${context.effectiveDamage} pts de dégâts grâce à son armure complète.`;
+                } else {
+                    outcomeText = `${context.defenderHero.name} a subit ${baseDamage} / 2 = ${context.effectiveDamage} pts de dégâts grâce à son armure complète.`;
+                }
+            } else {
+                if (context.weaponBonusApplied) {
+                    outcomeText = `${context.defenderHero.name} ne parvient pas à esquiver, il subit ${baseDamage} + ${context.weaponBonusApplied} = ${context.effectiveDamage} points de dégâts.`;
+                } else {
+                    outcomeText = `${context.defenderHero.name} ne parvient pas à esquiver, il subit ${context.effectiveDamage} points de dégâts.`;
+                }
+            }
+        } else {
+            outcomeText = `${context.defenderHero.name} esquive l'attaque ! Il perd 1 pts d'esquive...`;
+        }
         this.diceAnimation.outcomeText = outcomeText;
         this.diceAnimation.isAnimating = false;
         this.diceAnimation.currentPhase = null;
         this.stopDiceRandomization();
         this.diceAnimation.groups.forEach((group) => {
             group.visible = true;
-            group.displayedTotal = group.displayedTotal || group.dice.reduce((sum, die) => sum + die.finalValue, 0);
+            const diceSum = group.dice.reduce((sum, die) => sum + die.finalValue, 0);
+            group.displayedTotal = group.displayedTotal || diceSum;
             group.status = 'done';
             group.dice.forEach((die) => {
                 die.currentValue = die.finalValue;
@@ -1211,14 +1310,20 @@ export class CombatView implements OnInit, OnDestroy {
         attackRoll: DiceRollResult,
         dodgeRoll: DiceRollResult,
         damageRoll: DiceRollResult | null,
-        outcome: AttackResolution
+        outcome: AttackResolution,
+        damageBonus = 0
     ): DiceGroupDisplay[] {
         const groups: DiceGroupDisplay[] = [
             this.createDiceGroup("Jet d'attaque", 'attack', attackRoll),
             this.createDiceGroup("Jet d'esquive", 'dodge', dodgeRoll)
         ];
         if (outcome === 'hit' && damageRoll) {
-            groups.push(this.createDiceGroup('Dégâts', 'damage', damageRoll));
+            const damageGroup = this.createDiceGroup('Dégâts', 'damage', damageRoll);
+            if (damageBonus > 0) {
+                damageGroup.bonusValue = damageBonus;
+                damageGroup.bonusLabel = `+${damageBonus} arme`;
+            }
+            groups.push(damageGroup);
         }
         return groups;
     }
@@ -1346,14 +1451,38 @@ export class CombatView implements OnInit, OnDestroy {
             dodgeRoll,
             damageRoll,
             attackOutcome,
-            defenderRemainingPv
+            defenderRemainingPv,
+            effectiveDamage,
+            armorReduced,
+            weaponBonusApplied,
+            armorAdjustedDamage,
+            baseDamageTotal
         } = params;
         const firstMessage = `${attacker.name} attaque ${defender.name} : son attaque est de ${attackRoll.total} et l'esquive de ${defender.name} est de ${dodgeRoll.total}.`;
         const messages: string[] = [firstMessage];
         if (attackOutcome === 'hit' && damageRoll) {
-            messages.push(
-                `${defender.name} ne parvient pas à esquiver, il subit ${damageRoll.total} points de dégâts.`
-            );
+            const baseDamage = baseDamageTotal || damageRoll.total;
+            if (armorReduced) {
+                if (weaponBonusApplied) {
+                    messages.push(
+                        `${defender.name} a subit ${baseDamage} / 2 = ${armorAdjustedDamage}, puis ${armorAdjustedDamage} + ${weaponBonusApplied} = ${effectiveDamage} pts de dégâts grâce à son armure complète.`
+                    );
+                } else {
+                    messages.push(
+                        `${defender.name} a subit ${baseDamage} / 2 = ${effectiveDamage} pts de dégâts grâce à son armure complète.`
+                    );
+                }
+            } else {
+                if (weaponBonusApplied) {
+                    messages.push(
+                        `${defender.name} ne parvient pas à esquiver, il subit ${baseDamage} + ${weaponBonusApplied} = ${effectiveDamage} points de dégâts.`
+                    );
+                } else {
+                    messages.push(
+                        `${defender.name} ne parvient pas à esquiver, il subit ${effectiveDamage} points de dégâts.`
+                    );
+                }
+            }
         } else {
             messages.push(`${defender.name} esquive l'attaque ! Il perd 1 pts d'esquive...`);
         }
@@ -1679,6 +1808,7 @@ type HeroWithEquipment = HeroInterface & {
     casqueData?: CasqueInterface | null;
     plastronData?: PlastronInterface | null;
     jambiereData?: JambiereInterface | null;
+    armureComplete?: 0 | 1;
 };
 type CombatWinner = {
     playerKey: PlayerPosition;
@@ -1720,6 +1850,8 @@ type DiceGroupDisplay = {
     displayedTotal: number;
     status: 'pending' | 'revealing' | 'done';
     diceCountDisplay: string;
+    bonusValue?: number;
+    bonusLabel?: string;
 };
 type DiceAnimationState = {
     attackerHeroId: string;
@@ -1746,6 +1878,11 @@ type AttackAnimationContext = {
     damageRoll: DiceRollResult | null;
     attackOutcome: AttackResolution;
     defenderRemainingPv: number;
+    effectiveDamage: number;
+    armorReduced: boolean;
+    weaponBonusApplied: number;
+    armorAdjustedDamage: number;
+    baseDamageTotal: number;
 };
 type AttackMessagePayload = {
     combatId: string;
@@ -1756,4 +1893,9 @@ type AttackMessagePayload = {
     damageRoll: DiceRollResult | null;
     attackOutcome: AttackResolution;
     defenderRemainingPv: number;
+    effectiveDamage: number;
+    armorReduced: boolean;
+    weaponBonusApplied: number;
+    armorAdjustedDamage: number;
+    baseDamageTotal: number;
 };

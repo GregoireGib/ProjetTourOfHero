@@ -15,4 +15,5 @@ export interface HeroCombatInterface {
     positionX: number;
     positionY: number;
     aDejaJoue: 0 | 1;
+    armureComplete: 0 | 1;
 }

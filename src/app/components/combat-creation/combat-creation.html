@@ -41,8 +41,11 @@
                                 />
                                 <div class="hero-option-content">
                                     <div class="hero-option-header">
-                                        <div>
+                                        <div class="hero-option-title">
                                             <strong>{{ hero.name }}</strong>
+                                            @if (hasCompleteArmor(hero)) {
+                                                <span class="armor-chip armor-chip-inline" i18n="@@combatCreation.fullArmorChip">Armure complète</span>
+                                            }
                                         </div>
                                         <div class="hero-thumb tiny">
                                             <img [src]="hero.imageUrl || '/heros/1.jpg'" [alt]="hero.name" />
@@ -53,7 +56,12 @@
                                             <div class="hero-option-stat">
                                                 <span class="stat-icon">{{ stat.icon }}</span>
                                                 <span class="stat-label">{{ stat.label }}</span>
-                                                <span class="stat-value">{{ heroStatValueFn(hero, stat.key) }}</span>
+                                                <div class="stat-value-wrapper">
+                                                    <span class="stat-value">{{ heroStatValueFn(hero, stat.key) }}</span>
+                                                    @if (stat.key === 'degats' && hasWeaponEquipped(hero)) {
+                                                        <span class="weapon-chip" i18n="@@combatCreation.weaponBonusChip">(+2 arme)</span>
+                                                    }
+                                                </div>
                                             </div>
                                         }
                                     </div>
@@ -92,15 +100,23 @@
                             <div class="hero-thumb">
                                 <img [src]="slot.imageUrl || '/heros/1.jpg'" [alt]="slot.name" />
                             </div>
-                            <div>
+                            <div class="hero-option-title">
                                 <strong>{{ slot.name }}</strong>
+                                @if (hasCompleteArmor(slot)) {
+                                    <span class="armor-chip armor-chip-inline" i18n="@@combatCreation.fullArmorChip">Armure complète</span>
+                                }
                             </div>
                         </div>
                         <ul class="selected-hero-stats">
                             @for (stat of heroStatDefinitions; track stat.key) {
                                 <li>
                                     <span>{{ stat.icon }} {{ stat.label }}</span>
-                                    <strong>{{ heroStatValueFn(slot, stat.key) }}</strong>
+                                    <div class="stat-value-wrapper">
+                                        <strong>{{ heroStatValueFn(slot, stat.key) }}</strong>
+                                        @if (stat.key === 'degats' && hasWeaponEquipped(slot)) {
+                                            <span class="weapon-chip" i18n="@@combatCreation.weaponBonusChip">(+2 arme)</span>
+                                        }
+                                    </div>
                                 </li>
                             }
                         </ul>

@@ -126,6 +126,13 @@
     margin-bottom: 0.6rem;
 }
 
+.hero-option-title {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
 .hero-thumb {
     width: 64px;
     height: 64px;
@@ -167,12 +174,32 @@
     display: flex;
     align-items: center;
     gap: 0.35rem;
+    flex-wrap: wrap;
     color: #0f172a;
+}
+
+.stat-value-wrapper {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
 }
 
 .hero-option-stat .stat-bonus {
     color: #2563eb;
     font-size: 0.75rem;
+}
+
+.weapon-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.25);
+    color: #92400e;
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 .helper-text {
@@ -273,8 +300,34 @@
 .selected-hero-stats li {
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
     color: #0f172a;
     font-size: 0.9rem;
+}
+
+.armor-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.18);
+    color: #047857;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.armor-chip::before {
+    content: '🛡️';
+    font-size: 0.85rem;
+}
+
+.armor-chip-inline {
+    margin-left: 0.4rem;
 }
 
 .empty-slot p {

@@ -14,6 +14,7 @@ export type HeroWithEquipment = HeroInterface & {
     casqueData?: CasqueInterface | null;
     plastronData?: PlastronInterface | null;
     jambiereData?: JambiereInterface | null;
+    armureComplete?: 0 | 1;
 };
 
 @Component({
@@ -58,5 +59,16 @@ export class CombatCreation {
 
     trackHero(_: number, hero: HeroWithEquipment): string {
         return hero.id;
+    }
+
+    hasCompleteArmor(hero: HeroWithEquipment | null): boolean {
+        if (!hero) {
+            return false;
+        }
+        return Boolean(hero.casque && hero.plastron && hero.jambiere);
+    }
+
+    hasWeaponEquipped(hero: HeroWithEquipment | null): boolean {
+        return Boolean(hero?.arme);
     }
 }
