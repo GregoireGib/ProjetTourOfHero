@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { PlastronInterface } from '../data/plastronInterface';
-import { addDoc, docData, Firestore, updateDoc } from '@angular/fire/firestore';
+import { addDoc, deleteDoc, docData, Firestore, updateDoc } from '@angular/fire/firestore';
 import { collection, collectionData, doc, query, where } from '@angular/fire/firestore';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -58,5 +58,14 @@ export class PlastronService {
             userId: this.requireUserId(),
         };
         return addDoc(collectionRef, payload).then(() => {});
+    }
+
+    async deletePlastron(plastron: PlastronInterface): Promise<void> {
+        if (!plastron.id) {
+            throw new Error('Le plastron doit avoir un identifiant.');
+        }
+        this.enforceOwnership(plastron);
+        const docRef = doc(this.firestore, `${PlastronService.url}/${plastron.id}`);
+        await deleteDoc(docRef);
     }
 }

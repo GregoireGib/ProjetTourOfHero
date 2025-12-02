@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ArmeInterface } from '../data/armeInterface';
-import { addDoc, docData, Firestore, updateDoc } from '@angular/fire/firestore';
+import { addDoc, deleteDoc, docData, Firestore, updateDoc } from '@angular/fire/firestore';
 import { collection, collectionData, doc, query, where } from '@angular/fire/firestore';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -59,5 +59,14 @@ export class ArmeService {
             userId: this.requireUserId(),
         };
         return addDoc(armeCollection, payload).then(() => {});
+    }
+
+    async deleteArme(arme: ArmeInterface): Promise<void> {
+        if (!arme.id) {
+            throw new Error("L'arme doit avoir un identifiant pour être supprimée.");
+        }
+        this.enforceOwnership(arme);
+        const docRef = doc(this.firestore, `${ArmeService.url}/${arme.id}`);
+        await deleteDoc(docRef);
     }
 }

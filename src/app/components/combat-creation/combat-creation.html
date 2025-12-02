@@ -44,7 +44,7 @@
                                         <div class="hero-option-title">
                                             <strong>{{ hero.name }}</strong>
                                             @if (hasCompleteArmor(hero)) {
-                                                <span class="armor-chip armor-chip-inline" i18n="@@combatCreation.fullArmorChip">Armure complète</span>
+                                                <span class="armor-chip armor-chip-inline" >Armure complète</span>
                                             }
                                         </div>
                                         <div class="hero-thumb tiny">
@@ -59,7 +59,7 @@
                                                 <div class="stat-value-wrapper">
                                                     <span class="stat-value">{{ heroStatValueFn(hero, stat.key) }}</span>
                                                     @if (stat.key === 'degats' && hasWeaponEquipped(hero)) {
-                                                        <span class="weapon-chip" i18n="@@combatCreation.weaponBonusChip">(+2 arme)</span>
+                                                        <span class="weapon-chip" >(+2 arme)</span>
                                                     }
                                                 </div>
                                             </div>
@@ -103,7 +103,7 @@
                             <div class="hero-option-title">
                                 <strong>{{ slot.name }}</strong>
                                 @if (hasCompleteArmor(slot)) {
-                                    <span class="armor-chip armor-chip-inline" i18n="@@combatCreation.fullArmorChip">Armure complète</span>
+                                    <span class="armor-chip armor-chip-inline" >Armure complète</span>
                                 }
                             </div>
                         </div>
@@ -114,7 +114,7 @@
                                     <div class="stat-value-wrapper">
                                         <strong>{{ heroStatValueFn(slot, stat.key) }}</strong>
                                         @if (stat.key === 'degats' && hasWeaponEquipped(slot)) {
-                                            <span class="weapon-chip" i18n="@@combatCreation.weaponBonusChip">(+2 arme)</span>
+                                            <span class="weapon-chip" >(+2 arme)</span>
                                         }
                                     </div>
                                 </li>

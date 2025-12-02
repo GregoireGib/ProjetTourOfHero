@@ -9,11 +9,39 @@
     color: #333;
 }
 
-.gear-detail-container h2 {
-    text-align: center;
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
     margin-bottom: 1.5rem;
+}
+
+.gear-detail-container h2 {
+    margin: 0;
     color: #1e3a8a;
     font-weight: 600;
+}
+
+.delete-btn {
+    border: none;
+    background: linear-gradient(135deg, #f97316, #dc2626);
+    color: #fff;
+    padding: 0.45rem 1rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.1s ease;
+}
+
+.delete-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.delete-btn:not(:disabled):hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
 }
 
 .gear-form {

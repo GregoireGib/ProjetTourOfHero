@@ -42,6 +42,7 @@ export class ArmeDetail implements OnInit, OnDestroy {
     private objectUrl?: string;
     selectedFile?: File;
     uploading = false;
+    isDeleting = false;
 
 
     armeForm!: FormGroup;
@@ -198,5 +199,31 @@ export class ArmeDetail implements OnInit, OnDestroy {
         this.objectUrl = URL.createObjectURL(file);
         this.previewUrl = this.objectUrl;
         this.armeForm.patchValue({ imageUrl: '' });
+    }
+
+    async confirmDelete(): Promise<void> {
+        if (!this.arme || !this.arme.id || this.isDeleting) {
+            return;
+        }
+        const shouldDelete = window.confirm(
+            `Êtes-vous sûr de vouloir supprimer l'arme ${this.arme.name} ? Cette action est définitive.`
+        );
+        if (!shouldDelete) {
+            return;
+        }
+        this.isDeleting = true;
+        try {
+            await this.armeDetail.deleteArme(this.arme);
+            if (this.arme.imageUrl) {
+                await this.storageService.deleteFileByUrl(this.arme.imageUrl);
+            }
+            this.messageService.add(`🗑️ Arme ${this.arme.name} supprimée.`);
+            await this.router.navigate(['/armes']);
+        } catch (error) {
+            console.error('Erreur suppression arme:', error);
+            this.messageService.add(`❌ Erreur lors de la suppression : ${error}`);
+        } finally {
+            this.isDeleting = false;
+        }
     }
 }

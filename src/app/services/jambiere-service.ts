@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { JambiereInterface } from '../data/jambiereInterface';
-import { addDoc, docData, Firestore, updateDoc } from '@angular/fire/firestore';
+import { addDoc, deleteDoc, docData, Firestore, updateDoc } from '@angular/fire/firestore';
 import { collection, collectionData, doc, query, where } from '@angular/fire/firestore';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -58,5 +58,14 @@ export class JambiereService {
             userId: this.requireUserId(),
         };
         return addDoc(collectionRef, payload).then(() => {});
+    }
+
+    async deleteJambiere(jambiere: JambiereInterface): Promise<void> {
+        if (!jambiere.id) {
+            throw new Error('La jambière doit avoir un identifiant.');
+        }
+        this.enforceOwnership(jambiere);
+        const docRef = doc(this.firestore, `${JambiereService.url}/${jambiere.id}`);
+        await deleteDoc(docRef);
     }
 }

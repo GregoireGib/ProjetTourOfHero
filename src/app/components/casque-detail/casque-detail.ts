@@ -35,6 +35,7 @@ export class CasqueDetail implements OnInit, OnDestroy {
     private objectUrl?: string;
     selectedFile?: File;
     uploading = false;
+    isDeleting = false;
 
     casqueForm!: FormGroup;
     private destroy$ = new Subject<void>();
@@ -192,5 +193,31 @@ export class CasqueDetail implements OnInit, OnDestroy {
         this.objectUrl = URL.createObjectURL(file);
         this.previewUrl = this.objectUrl;
         this.casqueForm.patchValue({ imageUrl: '' });
+    }
+
+    async confirmDelete(): Promise<void> {
+        if (!this.casque || !this.casque.id || this.isDeleting) {
+            return;
+        }
+        const shouldDelete = window.confirm(
+            `Êtes-vous sûr de vouloir supprimer le casque ${this.casque.name} ? Cette action est définitive.`
+        );
+        if (!shouldDelete) {
+            return;
+        }
+        this.isDeleting = true;
+        try {
+            await this.casqueService.deleteCasque(this.casque);
+            if (this.casque.imageUrl) {
+                await this.storageService.deleteFileByUrl(this.casque.imageUrl);
+            }
+            this.messageService.add(`🗑️ Casque ${this.casque.name} supprimé.`);
+            await this.router.navigate(['/casques']);
+        } catch (error) {
+            console.error('Erreur suppression casque:', error);
+            this.messageService.add(`Erreur lors de la suppression: ${error}`);
+        } finally {
+            this.isDeleting = false;
+        }
     }
 }

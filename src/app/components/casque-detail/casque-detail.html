@@ -1,11 +1,18 @@
 <div class="gear-detail-container">
-    <h2>
+    <div class="detail-header">
+        <h2>
+            @if (casque) {
+                <span>Modifier un casque</span>
+            } @else {
+                <span>Créer un casque</span>
+            }
+        </h2>
         @if (casque) {
-            <span>Modifier un casque</span>
-        } @else {
-            <span>Créer un casque</span>
+            <button type="button" class="delete-btn" (click)="confirmDelete()" [disabled]="isDeleting">
+                Supprimer
+            </button>
         }
-    </h2>
+    </div>
     <form [formGroup]="casqueForm" (ngSubmit)="onSubmit()" class="gear-form">
         <div class="form-group">
             <label for="name">Nom</label>

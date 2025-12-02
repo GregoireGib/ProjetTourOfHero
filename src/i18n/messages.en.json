@@ -1,5 +1,6 @@
 {
   "app.nav.dashboard": "Dashboard",
+  "app.nav.combats": "Battles",
   "app.nav.heroes": "Heroes",
   "app.nav.weapons": "Weapons",
   "app.nav.casques": "Helmets",
@@ -39,7 +40,7 @@
   "auth.errors.passwordRequired": "Password is required.",
   "auth.errors.passwordMin": "Password required (min. 6 characters).",
 
-  "dashboard.topHeroesTitle": "Top Heroes",
+  "dashboard.topHeroesTitle": "Top 5 Heroes",
   "dashboard.skillsSection": "Skills",
   "dashboard.stat.attack": "Attack",
   "dashboard.stat.dodge": "Dodge",
@@ -151,6 +152,7 @@
   "weaponDetail.dodgeLabel": "Dodge",
   "weaponDetail.healthLabel": "HP",
   "weaponDetail.damageLabel": "Damage",
+  "weaponDetail.deleteButton": "Delete",
   "weaponDetail.totalPoints": "Total points: {$START_TAG_STRONG}{$INTERPOLATION}{$CLOSE_TAG_STRONG} / 0",
   "weaponDetail.totalMustBeZero": "The sum of points must equal 0.",
   "weaponDetail.noAllZero": "All fields cannot be 0.",

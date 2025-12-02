@@ -1,11 +1,18 @@
 <div class="hero-detail-container">
-    <h2>
+    <div class="detail-header">
+        <h2>
+            @if (arme) {
+                <span i18n="@@weaponDetail.editTitle">Modifier une arme</span>
+            } @else {
+                <span i18n="@@weaponDetail.createTitle">Créer une nouvelle arme</span>
+            }
+        </h2>
         @if (arme) {
-            <span i18n="@@weaponDetail.editTitle">Modifier une arme</span>
-        } @else {
-            <span i18n="@@weaponDetail.createTitle">Créer une nouvelle arme</span>
+            <button type="button" class="delete-btn" (click)="confirmDelete()" [disabled]="isDeleting">
+                <span i18n="@@weaponDetail.deleteButton">Supprimer</span>
+            </button>
         }
-    </h2>
+    </div>
     <form [formGroup]="armeForm" (ngSubmit)="onSubmit()" class="hero-form">
 
         <div class="form-group">

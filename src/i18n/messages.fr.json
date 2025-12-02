@@ -2,6 +2,7 @@
   "locale": "en-US",
   "translations": {
     "app.nav.dashboard": "Tableau de bord",
+    "app.nav.combats": "Combat",
     "app.nav.heroes": "Héros",
     "app.nav.weapons": "Armes",
     "app.nav.casques": "Casques",
@@ -44,6 +45,7 @@
     "weaponDetail.dodgeLabel": "Esquive",
     "weaponDetail.healthLabel": "PV",
     "weaponDetail.damageLabel": "Dégâts",
+    "weaponDetail.deleteButton": "Supprimer",
     "weaponDetail.totalPoints": "Total des points : {$START_TAG_STRONG}{$INTERPOLATION}{$CLOSE_TAG_STRONG} / 0",
     "weaponDetail.totalMustBeZero": " La somme des points doit être égale à 0. ",
     "weaponDetail.noAllZero": " Tous les champs ne peuvent pas être égaux à 0. ",

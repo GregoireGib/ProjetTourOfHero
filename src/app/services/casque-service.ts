@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CasqueInterface } from '../data/casqueInterface';
-import { addDoc, docData, Firestore, updateDoc } from '@angular/fire/firestore';
+import { addDoc, deleteDoc, docData, Firestore, updateDoc } from '@angular/fire/firestore';
 import { collection, collectionData, doc, query, where } from '@angular/fire/firestore';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -58,5 +58,14 @@ export class CasqueService {
             userId: this.requireUserId(),
         };
         return addDoc(collectionRef, payload).then(() => {});
+    }
+
+    async deleteCasque(casque: CasqueInterface): Promise<void> {
+        if (!casque.id) {
+            throw new Error('Le casque doit avoir un identifiant.');
+        }
+        this.enforceOwnership(casque);
+        const docRef = doc(this.firestore, `${CasqueService.url}/${casque.id}`);
+        await deleteDoc(docRef);
     }
 }
