@@ -10,29 +10,29 @@ Gestion complète de héros, d'équipements et de combats tactiques réalisée e
 
 ## Fonctionnalités livrées
 
-### Authentification
+### 1 - Authentification
 
 - Authentification via Firebase avec création de compte et connexion.
 - Les héros et équipements sont propres à chaque compte utilisateur.
 
-### Internationalisation
+### 2 - Internationalisation
 - Support du français et de l'anglais avec sélection de la langue à la volée avec un bouton 
 - **Pages traduites** : Dashboard, tableau de héros, tableau de tous les équipements, édition d'une arme, édition d'un héro.
 
 
-### Héros et équipement
+### 3 - Héros et équipement
 
-- Créer, modifier et supprimer (avec confirmation) des héros ainsi que l'ensemble de leurs équipements (armes, casques, plastrons, jambières).
+- Créer, modifier et supprimer (avec confirmation)
 - La supression des plastrons et des jambières n'est pas implementée.
-- Télécharger une image depuis le pc de l'utilisateur à chaque héros/équipement avec aperçu immédiat et téléversement contrôlé. Image par défaut si aucune n'est fournie.
-- Formulaires réactifs (Reactive Forms) avec validateurs métier : totaux max, stats minimales, limites de 15 pts par caractéristique pour équilibrer le combat.
-- Tableau qui liste tous les héros en affichant leurs caractéristiques détaillées, bonus compris, avec des filtres et des tris.
-- Lister toutes les armes (et plus largement chaque type d'équipement) avec tri/filtre côté client et liens vers les pages de modifications.
-- Consulter la fiche d'un héros (image, stats, équipement complet) et la fiche d'une arme avec la liste des héros qui l'utilisent.
-- Drag & Drop d'équipements vers un héros via Angular CDK pour équiper un héro. Dans la page hero detail, il suffit de glisser l'équipement depuis le tableau des équipements vers l'image du héros.
+- Télécharger une image depuis le pc de l'utilisateur.
+- Formulaires Reactive Forms avec validateurs 
+- Tableau des héros avec des filtres et des tris.
+- Tableau de toutes les armes équipements avec tri/filtre.Basés sur des **composants réutilisables** 
+- Consulter la fiche d'un héros (image, stats, équipement complet).
+- **Drag & Drop** d'équipements vers un héros via Angular CDK pour équiper un héro. Dans la page hero detail, il suffit de glisser l'équipement depuis le tableau des équipements vers l'image du héros.
 
 
-### Combat, jeu de plateau multijoueur
+### 4 - Combat : jeu de plateau <u>multijoueur</u>
 #### Création et gestion des combats
 - Dans le menu "Combat", on peut voir nos combats, voir ceux crées par les autres utilisateurs et qui sont en attente d'un joueur afin de les rejoindre. Et on peut aussi créer un nouveau combat.
 - Lors de la création d'un combat, le créateur choisit un nom, sélectionne 3 héros parmi ceux qu'il possède et valide la création. Le combat est alors en attente d'un autre joueur.
